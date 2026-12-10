@@ -74,7 +74,7 @@ function create(host){
  const start=e=>{drag={x:e.clientX,a:angle};try{host.setPointerCapture(e.pointerId)}catch{}};
  const move=e=>{if(drag)angle=drag.a+(e.clientX-drag.x)*.012};
  const end=()=>{drag=null};
- host.addEventListener('pointerdown',start);host.addEventListener('pointermove',move);host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);
+ host.addEventListener('pointerdown',start);host.addEventListener('pointermove',move);host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);host.addEventListener('lostpointercapture',end);
  function frame(now){if(disposed)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=clamp(target-t,-dt*.72,dt*.72);const q=t*t*(3-2*t);
   parts.forEach(({g,a,b,q0,q1})=>{g.position.lerpVectors(a,b,q);g.quaternion.slerpQuaternions(q0,q1,q);g.visible=g.userData.enabled&&t<.86});
   car.visible=t>=.86;car.scale.setScalar(.88+.12*clamp((t-.86)/.14,0,1));root.rotation.y=angle+(drag?0:Math.sin(now*.00055)*.11);
@@ -82,12 +82,12 @@ function create(host){
   const centerY=1.9-1.12*q,dist=(camera.aspect<1?8.3:7.4)+.3*q;camera.position.set(0,centerY+1.1,dist);camera.lookAt(0,centerY,0);renderer.render(scene,camera);raf=requestAnimationFrame(frame)
  }
  raf=requestAnimationFrame(frame);
- return {set(paint,enabled,mode){if(colorset!==paint){colorset=paint;red.color.set(paint);blue.color.set(paint).multiplyScalar(.69)}const k=enabled.join(',');if(k!==partsKey){partsKey=k;parts.forEach((p,i)=>p.g.userData.enabled=!!enabled[i])}target=mode?1:0;},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();host.removeEventListener('pointerdown',start);host.removeEventListener('pointermove',move);host.removeEventListener('pointerup',end);host.removeEventListener('pointercancel',end);scene.traverse(o=>{if(o.isMesh||o.isPoints)o.geometry?.dispose()});palette.forEach(m=>m.dispose());renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}}
+ return {set(paint,enabled,mode){if(colorset!==paint){colorset=paint;red.color.set(paint);const hue={};red.color.getHSL(hue);blue.color.set(hue.h>.48&&hue.h<.75?0xa32125:0x174c96);if(hue.s<.2)blue.color.set(0x344d69)}const k=enabled.join(',');if(k!==partsKey){partsKey=k;parts.forEach((p,i)=>p.g.userData.enabled=!!enabled[i])}target=mode?1:0;},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();host.removeEventListener('pointerdown',start);host.removeEventListener('pointermove',move);host.removeEventListener('pointerup',end);host.removeEventListener('pointercancel',end);host.removeEventListener('lostpointercapture',end);scene.traverse(o=>{if(o.isMesh||o.isPoints)o.geometry?.dispose()});palette.forEach(m=>m.dispose());renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}}
 }
 function scan(){
  for(const [el,m] of hosts)if(!el.isConnected){m.dispose();hosts.delete(el)}
  for(const el of document.querySelectorAll('[data-mech]')){
-  try{let m=hosts.get(el);if(!m){m=create(el);hosts.set(el,m);el.classList.add('mech-ready')}m.set(el.dataset.paint||'#bd3038',(el.dataset.parts||'111111').split('').map(c=>c==='1'),el.dataset.mode==='car')}catch(e){el.classList.remove('mech-ready')}
+  try{let m=hosts.get(el);if(!m){m=create(el);hosts.set(el,m);el.classList.add('mech-ready');el.dataset.renderer='webgl'}m.set(el.dataset.paint||'#bd3038',(el.dataset.parts||'111111').split('').map(c=>c==='1'),el.dataset.mode==='car')}catch(e){el.classList.remove('mech-ready');el.dataset.renderer='fallback'}
  }
 }
 new MutationObserver(scan).observe(document.getElementById('screen'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-paint','data-parts','data-mode']});scan();
