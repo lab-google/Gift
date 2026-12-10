@@ -15,13 +15,13 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps webkit
+      - run: npx playwright install --with-deps webkit chromium
       - name: Test iPhone and iPad layouts and gameplay
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 &
           mkdir -p screenshots
           node <<'JS'
-          const {webkit,devices}=require('playwright');
+          const {webkit,chromium,devices}=require('playwright');
           const assert=require('node:assert/strict');
           (async()=>{
             const browser=await webkit.launch();
@@ -74,6 +74,23 @@ jobs:
               console.log(name+' passed');
             }
             await browser.close();
+            const gpu=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const page=await gpu.newPage({viewport:{width:1024,height:768},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+            await page.goto('http://127.0.0.1:8000/');
+            await page.locator('.hero [data-renderer=webgl] canvas').waitFor({timeout:45000});
+            await page.waitForTimeout(1200);
+            await page.screenshot({path:'screenshots/3D-home.png',fullPage:true});
+            await page.locator('[data-page=work]').tap();
+            await page.locator('#robotScene[data-renderer=webgl] canvas').waitFor({timeout:45000});
+            for(let i=0;i<6;i++)await page.locator('[data-part="'+i+'"]').tap();
+            await page.waitForTimeout(700);
+            await page.screenshot({path:'screenshots/3D-robot.png',fullPage:true});
+            await page.locator('[data-act=transform]').tap();
+            await page.waitForTimeout(1700);
+            assert.equal(await page.locator('#robotScene').getAttribute('data-mode'),'car');
+            await page.screenshot({path:'screenshots/3D-truck.png',fullPage:true});
+            await gpu.close();
+            console.log('3D renderer validated');
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
       - uses: actions/upload-artifact@v4
