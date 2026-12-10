@@ -1,0 +1,83 @@
+name: Mobile game smoke test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps webkit
+      - name: Test iPhone and iPad layouts and gameplay
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 &
+          mkdir -p screenshots
+          node <<'JS'
+          const {webkit,devices}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await webkit.launch();
+            for(const name of ['iPhone 13','iPad Mini','iPhone 13 landscape','iPad Mini landscape']){
+              const base=name.replace(' landscape','');
+              const preset=devices[base];
+              const {defaultBrowserType,...options}=preset;
+              if(name.endsWith('landscape'))options.viewport={width:preset.viewport.height,height:preset.viewport.width};
+              const context=await browser.newContext(options);
+              const page=await context.newPage();
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('http://127.0.0.1:8000/');
+              await page.locator('#sound').tap();
+              const shot=async label=>{
+                assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' horizontal overflow '+label);
+                await page.screenshot({path:'screenshots/'+name.replaceAll(' ','-')+'-'+label+'.png',fullPage:true});
+              };
+              await shot('home');
+              await page.locator('[data-page=work]').tap();
+              for(let i=0;i<6;i++)await page.locator('[data-part="'+i+'"]').tap();
+              await page.locator('[data-act=transform]').tap();
+              assert.equal(await page.locator('#vehicleForm').evaluate(e=>e.style.opacity),'1');
+              await page.waitForTimeout(700);
+              await shot('truck');
+              await page.locator('[data-act=transform]').tap();
+              await page.waitForTimeout(700);
+              await shot('robot');
+              await page.locator('#home').tap();
+              await page.locator('[data-page=build]').tap();
+              await page.locator('[data-cell="7"]').tap();
+              assert(await page.locator('[data-cell="7"]').evaluate(e=>e.classList.contains('filled')));
+              await page.locator('[data-act=template]').tap();
+              await shot('blocks');
+              await page.locator('#home').tap();
+              await page.locator('[data-page=road]').tap();
+              for(let i=0;i<5;i++){
+                await page.locator('.target:not(.wrong)').tap();
+                await page.waitForTimeout(650);
+              }
+              await page.locator('[data-page=gift]').tap();
+              await page.locator('[data-act=openGift]').tap();
+              assert(await page.locator('.giftStage').innerText().then(s=>s.includes('爸爸永遠愛你')));
+              await shot('gift');
+              await page.reload();
+              await page.locator('[data-page=work]').tap();
+              assert.equal(await page.locator('.part.done').count(),6);
+              assert.deepEqual(errors,[]);
+              await context.close();
+              console.log(name+' passed');
+            }
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-screenshots
+          path: screenshots/
