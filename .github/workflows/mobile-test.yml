@@ -49,6 +49,10 @@ jobs:
             await page.locator('.swatch[data-color="#28ac72"]').tap();
             assert.equal(await page.locator('#robotScene').getAttribute('data-paint'),'#28ac72');
             assert(await page.locator('.turn').innerText().then(s=>s.includes('媽媽')));
+            assert(await page.locator('[data-act=activate]').isDisabled());
+            await page.locator('[data-charge="2"]').tap();assert.equal((await state()).charge,0);
+            for(let i=0;i<3;i++)await page.locator('[data-charge="'+i+'"]').tap();
+            assert.equal((await state()).charge,3);
             await shot('02-mom-activate');
             await tap('activate');await next();await webgl('#robotScene');
             assert(await page.locator('[data-act=next]').isDisabled());
@@ -68,16 +72,16 @@ jobs:
             assert(await page.locator('.chapterName').innerText().then(s=>s.includes('合作修橋')));
             await next();await webgl('#voxelWorld');
             assert.equal(await page.locator('#voxelWorld').getAttribute('data-paint'),'#28ac72');
-            for(let i=0;i<3;i++){await tap('drive');await page.waitForTimeout(1100)}
+            for(let i=0;i<3;i++){assert(await page.locator('[data-act=drive]').isDisabled());if(i===0){await page.locator('[data-route="1"]').tap();assert(await page.locator('[data-act=drive]').isDisabled());await shot('05-mom-navigation')}await page.locator('[data-route="'+[0,2,1][i]+'"]').tap();await tap('drive');await page.waitForTimeout(1100)}
             assert.equal((await state()).travel,3);await shot('05-road');await next();
-            await webgl('#robotScene');
+            await webgl('#robotScene');await webgl('.cinemaBoss');
             for(let i=0;i<3;i++){
               assert(await page.locator('[data-act=pulse]').isDisabled());
               await tap('shield');if(i===0)await shot('06-mom-shield');
               await tap('pulse');await page.waitForTimeout(1000);
             }
             assert.equal((await state()).ice,3);await next();
-            await tap('openGift');await shot('07-finale');
+            await webgl('.cinemaFinale');await tap('openGift');await webgl('.cinemaFinale');await shot('07-finale');
             assert(await page.locator('.giftStage').innerText().then(s=>s.includes('爸爸永遠愛你們')));
             await next();assert((await state()).finished);
             await tap('free');await webgl('#voxelWorld');
