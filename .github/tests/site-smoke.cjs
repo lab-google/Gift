@@ -1,0 +1,34 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {webkit,chromium,devices}=require('playwright');
+const root=process.cwd(), origin='http://127.0.0.1:8000/';
+function discover(folder=''){const absolute=path.join(root,folder);const result=fs.existsSync(path.join(absolute,'index.html'))?[folder]:[];for(const entry of fs.readdirSync(absolute,{withFileTypes:true})){if(entry.isDirectory()&&!entry.name.startsWith('.')&&!['node_modules','screenshots','voice'].includes(entry.name))result.push(...discover(path.join(folder,entry.name)));}return result;}
+const sites=discover();
+fs.mkdirSync('screenshots',{recursive:true});
+async function test(browser,options,label){
+ const context=await browser.newContext(options);
+ for(const folder of sites){
+   const page=await context.newPage(), errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push(r.status()+' '+r.url())});
+   const url=origin+(folder?folder.split(path.sep).map(encodeURIComponent).join('/')+'/':'');
+   const response=await page.goto(url,{waitUntil:'load'});assert(response.ok(),url);
+   await page.waitForTimeout(350);
+   assert(await page.locator('body').isVisible(),url+' body');
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),url+' horizontal overflow');
+   const manifest=path.join(root,folder,'voice','manifest.json');
+   if(fs.existsSync(manifest)){
+     const data=JSON.parse(fs.readFileSync(manifest,'utf8'));
+     for(const chapter of data.chapters){
+       const response=await context.request.get(url+'voice/'+encodeURIComponent(chapter.file));
+       assert(response.ok(),chapter.file);
+       assert.deepEqual(await response.body(),fs.readFileSync(path.join(root,folder,'voice',chapter.file)));
+       assert(chapter.duration>0&&chapter.shots.length>0);
+     }
+   }
+   await page.screenshot({path:'screenshots/'+label+'-'+(folder||'root').replaceAll(path.sep,'-')+'.png',fullPage:true});
+   assert.deepEqual(errors,[],url);
+   await page.close();console.log(label,folder||'root','passed');
+ }
+ await context.close();
+}
+(async()=>{const w=await webkit.launch();for(const label of ['iPhone 13','iPad Mini']){const {defaultBrowserType,...options}=devices[label];await test(w,options,label.replaceAll(' ','-'));await test(w,{...options,viewport:{width:options.viewport.height,height:options.viewport.width}},label.replaceAll(' ','-')+'-landscape')}await w.close();const c=await chromium.launch();await test(c,{viewport:{width:1440,height:900}},'desktop');await c.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,44 @@
+name: 01 - 全站網頁測試
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - '**/*.js'
+      - '**/*.css'
+      - '**/voice/**'
+      - '.github/workflows/mobile-test.yml'
+      - '.github/tests/**'
+  workflow_dispatch:
+concurrency:
+  group: site-test-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Start static site
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/site.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Check all event websites
+        run: node .github/tests/site-smoke.cjs
+      - name: Run original family adventure regression
+        if: ${{ always() && hashFiles('2026Christmas/聖誕機甲遊戲/mech.js', '2026Christmas/聖誕機甲遊戲/world.js', '2026Christmas/聖誕機甲遊戲/cinema.js') != '' }}
+        run: node .github/tests/family-adventure.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-test-screenshots
+          path: screenshots/
+          if-no-files-found: ignore

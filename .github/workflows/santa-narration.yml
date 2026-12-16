@@ -1,0 +1,123 @@
+name: 02 - 專案配音生成
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "選擇有配音生成程式的活動資料夾"
+        required: true
+        default: "2026Christmas"
+        type: string
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: narration-${{ inputs.project }}
+  cancel-in-progress: false
+env:
+  PROJECT_DIR: ${{ inputs.project }}
+  PYTHONUNBUFFERED: '1'
+  HF_HUB_DISABLE_XET: '1'
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+jobs:
+  chapters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate project folder
+        run: |
+          [[ "$PROJECT_DIR" =~ ^[A-Za-z0-9_-]+$ ]]
+          test -f "$PROJECT_DIR/generate_narration.py"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install qwen-tts==0.1.1 soundfile opencc-python-reimplemented pypinyin
+          sudo apt-get update -qq && sudo apt-get install -y ffmpeg sox
+      - name: Generate chapter
+        run: python "$PROJECT_DIR/generate_narration.py" chapter ${{ matrix.chapter }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: santa-chapter-${{ matrix.chapter }}
+          path: |
+            ${{ inputs.project }}/voice/chapter-${{ matrix.chapter }}.mp3
+            ${{ inputs.project }}/voice/chapter-${{ matrix.chapter }}.json
+          if-no-files-found: error
+  publish:
+    needs: chapters
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: santa-chapter-*
+          merge-multiple: true
+          path: ${{ inputs.project }}/voice
+      - name: Install validation dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Validate all audio and activate recorded voice
+        run: |
+          python "$PROJECT_DIR/generate_narration.py" validate
+          python "$PROJECT_DIR/generate_narration.py" activate
+      - name: Publish to main atomically
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$PROJECT_DIR/index.html" "$PROJECT_DIR/voice/"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish complete original Santa character narration"
+            git push origin main
+          fi
+      - name: Determine Pages publishing mode
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type || true)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [ "$mode" = legacy ]; then
+            gh api -X POST "repos/${{ github.repository }}/pages/builds"
+          fi
+      - name: Package tracked website files
+        if: steps.pages.outputs.mode == 'workflow'
+        run: |
+          mkdir -p /tmp/gift-site
+          git archive HEAD | tar -x -C /tmp/gift-site
+          rm -rf /tmp/gift-site/.github
+      - name: Upload static website
+        if: steps.pages.outputs.mode == 'workflow'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/gift-site
+      - name: Deploy website
+        if: steps.pages.outputs.mode == 'workflow'
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Check published narration
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsSL --max-time 20 "https://lab-google.github.io/Gift/$PROJECT_DIR/voice/manifest.json?run=${{ github.run_id }}" -o /tmp/live.json && cmp -s /tmp/live.json "$PROJECT_DIR/voice/manifest.json" && curl -fsSL --max-time 20 "https://lab-google.github.io/Gift/$PROJECT_DIR/?run=${{ github.run_id }}" | grep -Fq 'voice-player.js'; then
+              for i in 0 1 2 3 4; do
+                curl -fsSL --max-time 30 "https://lab-google.github.io/Gift/$PROJECT_DIR/voice/chapter-$i.mp3?run=${{ github.run_id }}" -o "/tmp/live-$i.mp3" || break
+                cmp -s "/tmp/live-$i.mp3" "$PROJECT_DIR/voice/chapter-$i.mp3" || break
+                if [ "$i" = 4 ]; then
+                  echo "Santa narration is live; all five published audio files match."
+                  exit 0
+                fi
+              done
+            fi
+            sleep 10
+          done
+          echo "::error::Pages deployment is not yet serving the new narration."
+          exit 1
