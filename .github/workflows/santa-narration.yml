@@ -107,9 +107,9 @@ jobs:
       - name: Check published narration
         run: |
           for attempt in $(seq 1 30); do
-            if curl -fsSL --max-time 20 "https://lab-google.github.io/Gift/$PROJECT_DIR/voice/manifest.json?run=${{ github.run_id }}" -o /tmp/live.json && cmp -s /tmp/live.json "$PROJECT_DIR/voice/manifest.json" && curl -fsSL --max-time 20 "https://lab-google.github.io/Gift/$PROJECT_DIR/?run=${{ github.run_id }}" | grep -Fq 'voice-player.js'; then
+            if curl -fsSL --max-time 20 "https://lab-google.github.io/Holiday/$PROJECT_DIR/voice/manifest.json?run=${{ github.run_id }}" -o /tmp/live.json && cmp -s /tmp/live.json "$PROJECT_DIR/voice/manifest.json" && curl -fsSL --max-time 20 "https://lab-google.github.io/Holiday/$PROJECT_DIR/?run=${{ github.run_id }}" | grep -Fq 'voice-player.js'; then
               for i in 0 1 2 3 4; do
-                curl -fsSL --max-time 30 "https://lab-google.github.io/Gift/$PROJECT_DIR/voice/chapter-$i.mp3?run=${{ github.run_id }}" -o "/tmp/live-$i.mp3" || break
+                curl -fsSL --max-time 30 "https://lab-google.github.io/Holiday/$PROJECT_DIR/voice/chapter-$i.mp3?run=${{ github.run_id }}" -o "/tmp/live-$i.mp3" || break
                 cmp -s "/tmp/live-$i.mp3" "$PROJECT_DIR/voice/chapter-$i.mp3" || break
                 if [ "$i" = 4 ]; then
                   echo "Santa narration is live; all five published audio files match."

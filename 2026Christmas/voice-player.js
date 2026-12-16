@@ -4,7 +4,7 @@
 const manifest=JSON.parse(document.getElementById("santa-voice-manifest").textContent);
 const player=new Audio();player.preload="auto";player.playsInline=true;
 let generation=0, active=false, sceneIndex=-1, raf=0, ended=false, remoteTried=false;
-const base="https://raw.githubusercontent.com/lab-google/Gift/main/2026Christmas/voice/";
+const base="https://raw.githubusercontent.com/lab-google/Holiday/main/2026Christmas/voice/";
 function refresh(force=false){
  if(!active)return;
  const chapter=manifest.chapters[part],time=player.currentTime;
