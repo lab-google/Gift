@@ -62,6 +62,26 @@ async function test(browser,options,label){
          [[[500,235],[500,235],true],[[600,270],[600,270],true],[[700,235],[700,235],true]],
          [[[500,126],[500,126],true]]
        ]);
+       const trip=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         try{
+           test.innerHTML=draw('lift','point',false,1);
+           const y=e=>new DOMMatrix(getComputedStyle(e).transform).f,waiting=y(test.querySelector('.lift-cabin'));
+           test.innerHTML=draw('up','cheer',false,1);
+           const cabin=test.querySelector('.lift-cabin'),a=cabin.getAnimations()[0];
+           const motions=test.querySelector('[data-lift]').getAnimations({subtree:true});
+           for(const motion of motions){motion.pause();motion.currentTime=0;}
+           const from=y(cabin),length=a.effect.getTiming().duration;
+           for(const motion of motions)motion.finish();
+           const top=Number(getComputedStyle(test.querySelector('.lift-top')).opacity);
+           const shots=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[1].shots;
+           return {waiting,from,length,to:y(cabin),top,shot:1000*(shots[14].start-shots[13].start)};
+         }finally{test.remove();}
+       });
+       assert.equal(trip.from,trip.waiting,'elevator cannot teleport across an audio cut');
+       assert.equal(trip.to,0);assert.equal(trip.top,1);
+       assert(trip.length<=trip.shot-500,'arrival must be visible before the next audio cut');
+
      }
      for(const chapter of data.chapters){
        const response=await context.request.get(url+'voice/'+encodeURIComponent(chapter.file));
