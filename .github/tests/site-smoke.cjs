@@ -82,6 +82,14 @@ async function test(browser,options,label){
          })];
        });
        assert.deepEqual(homeClue,[{window:'url(#homeGlass)',paw:6},true,true,true]);
+       const mapSketch=await page.evaluate(()=>{
+         const a=document.createElement('div'),b=document.createElement('div');
+         a.innerHTML=draw('map','book',true,3);b.innerHTML=parkReference();
+         const paths=e=>[...e.querySelectorAll('path')].map(p=>p.getAttribute('d'));
+         return {linked:JSON.stringify(paths(a.querySelector('[data-map-landmark]')))===JSON.stringify(paths(b.querySelector('.park-landmark > g'))),
+                 route:a.querySelector('[data-clue="map"] .clue-map-route')?.getAttribute('pathLength')};
+       });
+       assert.deepEqual(mapSketch,{linked:true,route:'1'});
        const rewardCue=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;visibility:hidden';document.body.append(test);
          const read=(earned,reveal)=>{

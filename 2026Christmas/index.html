@@ -27,6 +27,11 @@
 .clue-children{animation:clue-hop 2.4s ease-in-out infinite;animation-delay:var(--clue-delay,0s)}
 .clue-map{animation:clue-map-open .8s cubic-bezier(.2,.75,.25,1) both}
 .clue-map-route{stroke-dasharray:1;animation:clue-route 1.25s .55s ease-out both}
+.map-landmark-highlight{animation:map-ink 1s 1.16s ease-out both}
+.map-landmark-highlight [data-map-landmark] path[stroke]{stroke:#976a52}
+.map-landmark-highlight [data-map-landmark] path[stroke="#a33e48"],.map-landmark-highlight [data-map-landmark] path[stroke="#a64f50"]{stroke:#a15c4f}
+@keyframes map-ink{from{opacity:.14}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.map-landmark-highlight{animation:none}}
 @keyframes clue-listen{0%,100%{transform:none}42%{transform:translateY(-12px) rotate(-4deg)}64%{transform:translateY(-5px) rotate(2deg)}}
 @keyframes clue-hop{0%,55%,100%{transform:none}24%{transform:translateY(-12px) rotate(-5deg)}40%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes clue-map-open{from{opacity:0;transform:translateY(17px) scale(.94)}to{opacity:1;transform:none}}
@@ -400,6 +405,13 @@ function bindFlightFrame(visual,chapter,part,index){
    });
  };
 }
+function landmarkSketch(){
+ const route='M27 228Q79 231 111 194T150 149Q168 134 187 138';
+ const trees=[[36,81],[79,99],[102,66],[290,100],[322,141],[278,214],[313,207],[59,173],[129,218]].map(([x,y])=>'<path d="M'+x+' '+y+'l-9 16h18Zm0 16v6" fill="#9e8e65" stroke="#9e8e65" stroke-width="1.2"/>').join("");
+ const paper='<defs><linearGradient id="mapPaper" x2="1" y2="1"><stop stop-color="#fff0c4"/><stop offset=".63" stop-color="#ead2a7"/><stop offset="1" stop-color="#d9b481"/></linearGradient></defs><path d="M6 20L346 8l20 24-3 232L15 279Z" fill="#192b31" opacity=".40"/><path d="M4 14L336 7l20 21-3 225L7 264Z" fill="url(#mapPaper)" stroke="#99724c" stroke-width="4" stroke-linejoin="round"/><path d="M335 8l-1 24 21-3M20 24l308-7m-302 232 315-9" fill="none" stroke="#b28c62" stroke-width="2"/><path d="M41 59Q83 30 135 55T241 50Q286 29 315 49M27 197Q64 170 103 180m120 42Q278 193 330 203M33 62Q102 112 153 74m119 108q35-23 64 2" fill="none" stroke="#b3936a" stroke-opacity=".54" stroke-width="1.9"/>'+
+ '<g transform="translate(301 64)" fill="none" stroke="#9e775a" stroke-width="1.9"><circle r="20"/><path d="M0-17 5-3l12 3-12 4L0 17-5 4l-12-4 12-3Z" fill="#ad805c"/></g>'+trees;
+ return paper+'<path d="'+route+'" fill="none" stroke="#966151" stroke-opacity=".36" stroke-width="4" stroke-dasharray="6 7"/><path d="'+route+'" pathLength="1" class="clue-map-route" fill="none" stroke="#985b50" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="228" r="5.1" fill="#985b50"/><g class="map-landmark-highlight"><ellipse cx="209" cy="135" rx="108" ry="67" fill="#f8e2ac" stroke="#a57758" stroke-width="2.2" stroke-dasharray="7 6"/><g data-map-landmark transform="translate(59 55) scale(.293)">'+parkLandmark()+'</g><path d="M279 177l16 16m0-16-16 16" stroke="#a55446" stroke-width="5" stroke-linecap="round"/></g>';
+}
 function clueActor(x,y,key,shape,delay=0){
  return '<g data-clue="'+key+'" transform="translate('+x+' '+y+')"><g class="clue-'+key+'" style="--clue-delay:'+delay+'s">'+shape+'</g></g>';
 }
@@ -514,11 +526,7 @@ if(scene==="web"||scene==="webKids"){
  b+=parkLandmarkFrame(false,scene==="web"&&pose==="shock");
  if(scene==="webKids")b+=[0,1,2].map(i=>clueActor(500+i*100,235+i%2*35,'children','<g stroke="#332d2d" stroke-width="7" stroke-linecap="round"><circle cy="-12" r="11" fill="#eac29c" stroke="none"/><path d="M0 3V34M0 12L-18 -5M0 12L18 -5M0 34L-15 52M0 34L15 50" stroke="'+["#d65c54","#e3b548","#6e9dcc"][i]+'"/></g>',-.26*i)).join("");
 }
-if(scene==="map"){
- const route='M35 175Q100 22 185 130T270 40';
- const parchment='<rect x="4" y="7" width="310" height="220" rx="11" fill="#142428" opacity=".31"/><path d="M12 0H290L310 20V207Q310 220 298 220H12Q0 220 0 208V12Q0 0 12 0Z" fill="#f3d9a5" stroke="#ac7b43" stroke-width="5"/><path d="M290 2V22H308M13 13H280M13 205H297" fill="none" stroke="#c19259" stroke-width="2"/><path d="'+route+'" fill="none" stroke="#a05649" stroke-opacity=".36" stroke-width="5" stroke-dasharray="9 9"/><path d="'+route+'" pathLength="1" class="clue-map-route" fill="none" stroke="#a05649" stroke-width="6" stroke-linecap="round"/><circle cx="35" cy="175" r="6" fill="#a05649"/><path d="M260 31l20 20m0 -20l-20 20" stroke="#a83a36" stroke-width="7" stroke-linecap="round"/>';
- b+=clueActor(500,126,'map','<g transform="scale(.88)">'+parchment+'</g>');
-}
+if(scene==="map")b+=clueActor(459,70,'map',landmarkSketch());
 if(!inReward&&(scene==="party"||scene==="award")){b+=Array.from({length:35},(_,i)=>'<rect class="spark" x="'+(i*97%960)+'" y="'+(i*59%350)+'" width="7" height="15" rx="2" fill="'+['#e6be67','#df7873','#8fc8a1'][i%3]+'" transform="rotate('+i*13+' '+(i*97%960)+' '+(i*59%350)+')"/>').join("");if(scene==="award")b+=awardScene(pose==="cheer")}
 if(scene!=="stairs")b+='<g transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
