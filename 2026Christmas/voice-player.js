@@ -3,7 +3,7 @@
 "use strict";
 const manifest=JSON.parse(document.getElementById("santa-voice-manifest").textContent);
 const player=new Audio();player.preload="auto";player.playsInline=true;
-let generation=0, active=false, sceneIndex=-1, raf=0, ended=false, remoteTried=false;
+let generation=0, active=false, sceneIndex=-1, raf=0, ended=false, remoteTried=false, flightFrame=null;
 const base="https://raw.githubusercontent.com/lab-google/Holiday/main/2026Christmas/voice/";
 function refresh(force=false){
  if(!active)return;
@@ -13,8 +13,10 @@ function refresh(force=false){
    sceneIndex=i;idx=i;
    const [secs,line,scene,pose]=data[part][i];
    $("visual").innerHTML=draw(scene,pose,!!line,part);$("sub").textContent=line;
+   flightFrame=bindFlightFrame($("visual"),chapter,part,i);
    if(scene.startsWith("letter")||scene==="award")ding();
  }
+ if(flightFrame)flightFrame(time);
  $("bar").style.width=Math.min(100,100*time/chapter.duration)+"%";
  const speaking=chapter.shots[i].speechEnd>time&&chapter.shots[i].speechStart<=time&&!paused&&!muted;
  const mouth=$("visual").querySelectorAll(".talk");mouth.forEach(e=>e.style.animationPlayState=speaking?"running":"paused");
@@ -25,7 +27,7 @@ function error(message){
  player.pause();paused=true;document.body.classList.add("paused");
  $("pause").textContent="繼續";$("sub").textContent=message;
 }
-stop=function(){generation++;active=false;ended=false;cancelAnimationFrame(raf);player.pause();player.removeAttribute("src");player.load();clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove("paused")};
+stop=function(){generation++;active=false;ended=false;flightFrame=null;cancelAnimationFrame(raf);player.pause();player.removeAttribute("src");player.load();clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove("paused")};
 play=function(n){
  stop();part=n;idx=0;sceneIndex=-1;active=true;remoteTried=false;const ticket=generation;
  screen.innerHTML='<div class="stage" id="stage"><div id="visual" style="width:100%;height:100%"></div><div class="badge">'+titles[n]+'</div><div class="subtitle" id="sub" aria-live="polite"></div></div><div class="progress"><div id="bar"></div></div><div class="tools"><button id="pause">暫停</button><button id="again">重新播放</button><button id="sound">聲音：'+(muted?"關":"開")+'</button><button id="back">返回</button></div><div id="endingPanel" class="end hidden"></div>';

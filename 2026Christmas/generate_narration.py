@@ -252,16 +252,18 @@ def validate():
 def activate():
     manifest = (OUT/"manifest.json").read_text(encoding="utf-8")
     html = HTML.read_text(encoding="utf-8")
+    # JS can change without re-recording the narration. Cache these assets independently.
+    player_version = hashlib.sha256((ROOT/"voice-player.js").read_bytes()).hexdigest()[:16]
     # Remove browser TTS implementation. Keep initial cover() safe before recorded player initializes.
     if 'id="santa-voice-manifest"' not in html:
         a,b=html.index("function stop(){"),html.index("function ding(){")
         html=html[:a]+"function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}\n"+html[b:]
         a,b=html.index("function play(n){"),html.index("function finish(){")
         html=html[:a]+"function play(n){console.warn('Recorded audio player is loading')}\nfunction togglePause(){}\n"+html[b:]
-        html=html.replace("</script></body></html>","</script>\n<script type=\"application/json\" id=\"santa-voice-manifest\">"+manifest+"</script>\n<script src=\"voice-player.js?v="+json.loads(manifest)["version"]+"\"></script></body></html>")
+        html=html.replace("</script></body></html>","</script>\n<script type=\"application/json\" id=\"santa-voice-manifest\">"+manifest+"</script>\n<script src=\"voice-player.js?v="+player_version+"\"></script></body></html>")
     else:
         html=re.sub(r'(<script type="application/json" id="santa-voice-manifest">).*?(</script>)',lambda x:x.group(1)+manifest+x.group(2),html,flags=re.S)
-        html=re.sub(r'voice-player\.js\?v=[a-f0-9]+',"voice-player.js?v="+json.loads(manifest)["version"],html)
+        html=re.sub(r'voice-player\.js\?v=[a-f0-9]+',"voice-player.js?v="+player_version,html)
     assert "speechSynthesis" not in html
     assert 'id="santa-voice-manifest"' in html
     script=html.split("<script>",1)[1].split("</script>",1)[0]

@@ -19,6 +19,8 @@ async function test(browser,options,label){
    if(fs.existsSync(manifest)){
      const data=JSON.parse(fs.readFileSync(manifest,'utf8'));
      if(folder==='2026Christmas'){
+       const jsHash=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,folder,'voice-player.js'))).digest('hex').slice(0,16);
+       assert.equal(await page.locator('script[src^="voice-player.js?v="]').getAttribute('src'),'voice-player.js?v='+jsHash,'player cache key follows JS bytes, not narration');
        const openingCover=await page.evaluate(()=>{
          const artwork=document.querySelector('.cover-page-art'),picture=artwork.querySelector('.cover-picture');
          const title=document.querySelector('.cover h1'),button=document.querySelector('#start');
@@ -32,6 +34,28 @@ async function test(browser,options,label){
        assert.equal(openingCover.title,"聖誕老人的三封魔法密信");assert.equal(openingCover.button,"▶ 播放故事");
        assert.equal(openingCover.hidden,"true");assert.deepEqual(openingCover.envelopes,["1","2","3"]);
        assert(openingCover.duration>0&&openingCover.duration<=1200&&openingCover.clear&&openingCover.ctaVisible);
+       const sleighMotion=await page.evaluate(()=>{
+         const test=document.createElement('div');
+         const c=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[0];
+         const at=(i,t)=>{
+           const [,line,scene,pose]=data[0][i];
+           test.innerHTML=draw(scene,pose,!!line,0);
+           const frame=bindFlightFrame(test,c,0,i);
+           frame(t);
+           const x=sel=>test.querySelector(sel).transform.baseVal.getItem(0).matrix.e;
+           return {sleigh:x('[data-flight-rig]'),cloud:x('[data-flight-layer="clouds"]'),near:x('[data-flight-layer="near"]'),
+             gifts:[...test.querySelectorAll('[data-flight-gift]')].map(e=>e.transform.baseVal.getItem(0).matrix.e),
+             pendant:test.querySelector('[data-flight-pendant]').getAttribute('transform')};
+         };
+         const storm=c.shots[3].start,lost=c.shots[4].start;
+         return [at(2,c.shots[2].start+.2),at(2,storm),at(3,storm),at(3,lost),at(4,lost),at(4,lost+2.6)];
+       });
+       const [takeoff,calmEnd,gust,gustEnd,spill,spread]=sleighMotion;
+       assert.deepEqual([gust.sleigh,gust.cloud,gust.near,gust.pendant],[calmEnd.sleigh,calmEnd.cloud,calmEnd.near,calmEnd.pendant],'gust must not reset flight');
+       assert.deepEqual([spill.sleigh,spill.cloud,spill.near,spill.pendant],[gustEnd.sleigh,gustEnd.cloud,gustEnd.near,gustEnd.pendant],'gift shot must share the same flight clock');
+       assert(calmEnd.sleigh-takeoff.sleigh>25&&takeoff.near-calmEnd.near>takeoff.cloud-calmEnd.cloud,'foreground moves faster than cloud');
+       assert.equal(spread.gifts.length,3);
+       assert(spread.gifts[0]<spill.gifts[0]&&spread.gifts[1]>spill.gifts[1]+100&&spread.gifts[2]>spread.gifts[1],'parcels fly out of the sleigh');
        // Audio cuts redraw the SVG. The next shot must begin where the flap/letter just ended.
        const seams=await page.evaluate(()=>{
          const test=document.createElement('div');test.setAttribute('aria-hidden','true');
