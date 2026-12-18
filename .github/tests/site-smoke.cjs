@@ -101,6 +101,26 @@ async function test(browser,options,label){
        for(const beat of [present,recall]){
          assert.deepEqual(beat.begin,[0,0,0]);assert.deepEqual(beat.end,[1,1,1]);assert(beat.interval<=1100);
        }
+       const rabbitClue=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;visibility:hidden;width:320px';document.body.append(test);
+         const inspect=(pose,times)=>{
+           test.innerHTML=draw('ears',pose,true,2);
+           const scene=test.querySelector('[data-rabbit-hollow]'),outer=scene.querySelector('[data-clue="rabbit"]'),ears=outer.firstElementChild;
+           const anim=ears.getAnimations()[0];anim.pause();
+           const points=times.map(t=>{anim.currentTime=t;const m=new DOMMatrix(getComputedStyle(ears).transform);return [Math.round(m.e),Math.round(m.f)];});
+           return {mode:scene.dataset.rabbitHollow,anchor:outer.getAttribute('transform'),roots:scene.querySelector('[data-rabbit-root-set]').innerHTML,
+             points,motion:scene.getAnimations({subtree:true}).length,duration:anim.effect.getComputedTiming().endTime};
+         };
+         try{return [inspect('search',[0,1220]),inspect('cheer',[0,395,1065,1750])];}
+         finally{test.remove();}
+       });
+       const [quietRabbit,jumpingRabbit]=rabbitClue;
+       assert.equal(quietRabbit.anchor,jumpingRabbit.anchor);assert.equal(quietRabbit.roots,jumpingRabbit.roots);
+       assert.deepEqual([quietRabbit.mode,jumpingRabbit.mode],['listen','hop']);
+       assert.deepEqual(quietRabbit.points,[[0,0],[0,0]]);
+       assert.deepEqual(jumpingRabbit.points[0],[0,0]);assert.deepEqual(jumpingRabbit.points[3],[88,0]);
+       assert(jumpingRabbit.points[1][1]<-35&&jumpingRabbit.points[2][1]<-24&&jumpingRabbit.points[2][0]>jumpingRabbit.points[1][0]+25);
+       assert.equal(jumpingRabbit.motion,5);assert(jumpingRabbit.duration<1800);
        // Audio cuts redraw the SVG. The next shot must begin where the flap/letter just ended.
        const seams=await page.evaluate(()=>{
          const test=document.createElement('div');test.setAttribute('aria-hidden','true');

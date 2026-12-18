@@ -181,6 +181,24 @@
  .reward-yield{display:none}
 }
 
+/* Ears stay rooted behind one hedge; the next line animates two physical hops. */
+.rabbit-listen .clue-rabbit{animation:rabbit-settle 1.22s ease-in-out both}
+.rabbit-leap .clue-rabbit{animation:rabbit-two-hop 1.68s .07s cubic-bezier(.34,.61,.44,1) both}
+.rabbit-landing-leaves{transform-box:fill-box;transform-origin:center bottom}
+.rabbit-leap .rabbit-landing-leaves{animation:rabbit-brush .44s var(--rabbit-step) ease-out both}
+@keyframes rabbit-settle{0%,100%{transform:none}33%{transform:translateY(-8px) rotate(-7deg)}63%{transform:translateY(-2px) rotate(3deg)}}
+@keyframes rabbit-two-hop{
+ 0%,6%{transform:none}
+ 24%{transform:translate(27px,-49px) rotate(-9deg)}
+ 45%{transform:translate(51px,1px) rotate(5deg)}
+ 53%{transform:translate(53px,0)}
+ 68%{transform:translate(76px,-40px) rotate(-5deg)}
+ 84%{transform:translate(88px,1px) rotate(3deg)}
+ 100%{transform:translateX(88px)}
+}
+@keyframes rabbit-brush{from,to{transform:none}38%{transform:rotate(7deg) translateY(-3px)}72%{transform:rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.rabbit-listen .clue-rabbit,.rabbit-leap .clue-rabbit,.rabbit-leap .rabbit-landing-leaves{animation:none}}
+
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -429,7 +447,24 @@ function rewardHall(scene){
  }).join("");
  return '<g data-reward-hall="'+beat+'">'+backdrop+garland+sconces+props+'</g>';
 }
-function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer");let b=inReward?rewardHall(scene):(scene==="web"||scene==="webKids")?parkLandscape():backdrop(scene),actorX=80,actorY=inReward?158:220,scale=1.12;
+function rabbitGrove(){
+ const branch=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><path d="M0 0q5-59 40-94M3-28q30-2 55-32m-52 23q-17-11-19-33M21-59q5-25 18-33" fill="none" stroke="#67897b" stroke-width="3" stroke-linecap="round"/><path d="M37-91q20-16 32-17-2 21-32 17m8 37q10-21 35-15-7 16-35 15M-8-65q-18-12-21-31 21 4 21 31m11 47q-23-4-33-19 21-7 33 19Z" fill="#608b76" stroke="#819887" stroke-width="1.4"/></g>';
+ return '<g aria-hidden="true"><defs><linearGradient id="rabbitNookSky" x2="0" y2="1"><stop stop-color="#21494c"/><stop offset="1" stop-color="#4b746b"/></linearGradient><linearGradient id="rabbitNookGround" x2="0" y2="1"><stop stop-color="#6b8b70"/><stop offset="1" stop-color="#345456"/></linearGradient><linearGradient id="rabbitNookHedge" x2="0" y2="1"><stop stop-color="#659279"/><stop offset="1" stop-color="#345f57"/></linearGradient><radialGradient id="rabbitNookLight"><stop stop-color="#f7dda1" stop-opacity=".39"/><stop offset="1" stop-color="#d5e1b3" stop-opacity="0"/></radialGradient></defs><rect width="960" height="540" fill="url(#rabbitNookSky)"/>'+
+ '<path d="M0 304Q99 277 223 300Q353 253 500 297Q690 254 814 286T960 299V540H0Z" fill="#355b56"/><ellipse cx="671" cy="169" rx="291" ry="177" fill="url(#rabbitNookLight)"/><circle cx="774" cy="92" r="28" fill="#e9d9a5" opacity=".68"/>'+
+ [0,195,335,850,1000].map((x,i)=>'<g opacity="'+(i%2 ? .48 : .33)+'">'+tree(x,389,1.4+i%3*.22)+'</g>').join("")+
+ '<path d="M0 373Q163 332 306 370Q406 404 586 360Q754 322 960 366V540H0Z" fill="url(#rabbitNookGround)"/><path d="M0 451Q139 413 289 440Q395 461 575 412Q728 373 960 417M0 483Q151 459 275 482Q453 493 601 452Q745 413 960 451" fill="none" stroke="#8ba997" stroke-width="2.5" stroke-opacity=".37"/>'+
+ [[400,344,.68],[493,377,.39],[870,383,.63],[40,375,.53]].map(a=>branch(...a)).join("")+
+ '<g fill="#e6d8a7" opacity=".61"><circle cx="476" cy="128" r="2"/><circle cx="818" cy="167" r="2.5"/><circle cx="869" cy="141" r="1.5"/><circle cx="662" cy="117" r="1.5"/><circle cx="753" cy="232" r="2"/></g></g>';
+}
+function rabbitHollow(hop){
+ const ears='<g stroke="#674e45" stroke-width="2.5"><g transform="rotate(-13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><g transform="translate(64 -4) rotate(13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><path d="M-7 70Q-3 56 10 52Q14 45 23 48Q31 40 42 48Q56 46 67 59L71 71Q40 79-7 70Z" fill="#bba990"/><path d="M10 58q13-7 21-6m5 1q10 0 17 4" fill="none" stroke="#ddc7a6" stroke-width="1.7" opacity=".76"/></g>';
+ const leaves=(x,y,s,delay)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><g class="rabbit-landing-leaves" style="--rabbit-step:'+delay+'s"><path d="M-19 6q-20-16-8-30 24 1 28 28Q6-24 26-20 36-4 13 9q26-14 36 3-14 17-41 6Q-21 26-36 13q4-10 17-7Z" fill="#6b9b7e" stroke="#537f71" stroke-width="2"/><path d="M-23 12l19 5m1 0 19-22m-17 22-13-26m19 27 25-3" stroke="#a9b898" fill="none" stroke-width="1.3" stroke-linecap="round"/></g></g>';
+ const hedge='<g data-rabbit-root-set><path d="M460 355q10-49 52-52q8-41 52-31q28-36 70-8q30-28 72-1q45-14 71 21q62-9 92 41q-20 58-182 63Q544 392 460 355Z" fill="url(#rabbitNookHedge)" stroke="#3f6b62" stroke-width="3"/><path d="M488 341q49 31 125 11q106 24 208-17m-304 32q64 17 153 3m11-6q49 6 89-10" fill="none" stroke="#89a890" stroke-opacity=".66" stroke-width="2.5" stroke-linecap="round"/><path d="M616 379q21-14 37-11m85-7q27-13 42-12" fill="none" stroke="#315751" stroke-width="2"/>'+
+ leaves(531,306,.79,.68)+leaves(643,283,.94,.75)+leaves(749,288,.82,1.40)+leaves(833,330,.84,1.47)+
+ '<g fill="#ebca8d"><circle cx="499" cy="342" r="3"/><circle cx="508" cy="346" r="2"/><circle cx="763" cy="332" r="3"/><circle cx="754" cy="335" r="2"/><circle cx="817" cy="351" r="2.8"/></g></g>';
+ return '<g data-rabbit-hollow="'+(hop?"hop":"listen")+'" class="'+(hop?"rabbit-leap":"rabbit-listen")+'">'+clueActor(580,235,'rabbit',ears)+hedge+'</g>';
+}
+function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer");let b=inReward?rewardHall(scene):(scene==="web"||scene==="webKids")?parkLandscape():scene==="ears"?rabbitGrove():backdrop(scene),actorX=80,actorY=inReward?158:scene==="ears"?171:220,scale=1.12;
 if(scene==="night"||scene==="house"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(scene==="tracks")b+=Array.from({length:7},(_,i)=>'<g class="spark" fill="#ffe4a4"><ellipse cx="'+(420+i*58)+'" cy="'+(390-i*21)+'" rx="10" ry="6"/><circle cx="'+(425+i*58)+'" cy="'+(380-i*21)+'" r="3"/></g>').join("");
 if(scene==="three")b+=colors.map((c,i)=>envelope(385+i*171,175+i%2*42,150,c,"closed",String(i+1))).join("")+times.slice(1,4).map((t,i)=>'<text x="'+(460+i*171)+'" y="335" text-anchor="middle" fill="#fff2c4" font-size="22">'+t+'</text>').join("");
@@ -438,10 +473,7 @@ if(scene==="cloud")b+=skyGiftScene(pose==="shock");
 if(scene==="stairs")b+=stairScene(talking);
 if(["door","lock","year","month"].includes(scene))b+=frostDoor(scene,pose);
 if(scene==="lift"||scene==="up")b+=liftScene(scene==="up");
-if(scene==="ears"){
- const ears='<g stroke="#674e45" stroke-width="2.5"><g transform="rotate(-13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><g transform="translate(64 -4) rotate(13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g></g>';
- b+=clueActor(580,235,'rabbit',ears)+'<g fill="#3c6b56"><ellipse cx="580" cy="347" rx="110" ry="70"/><ellipse cx="680" cy="355" rx="125" ry="64"/><ellipse cx="760" cy="368" rx="100" ry="55"/></g>';
-}
+if(scene==="ears")b+=rabbitHollow(pose==="cheer");
 if(scene==="castle")b+=castleScene(pose);
 if(scene==="web"||scene==="webKids"){
  b+=parkLandmarkFrame(false,scene==="web"&&pose==="shock");
