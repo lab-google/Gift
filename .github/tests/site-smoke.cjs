@@ -74,6 +74,33 @@ async function test(browser,options,label){
          [[0,0,0],0,true,0,true],[[1,0,1],2,true,0,true],[[1,1,1],3,false,7,true],[[1,1,1],3,false,0,true]
        ]);
        assert(rewardCue[2].end>800&&rewardCue[2].end<=1150,'one short finale cue; no continuous motion');
+       const rewardRoom=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         try{
+           return [['party','cheer'],['threeGifts','gift'],['recap','point']].map(([scene,pose])=>{
+             test.innerHTML=draw(scene,pose,true,4);
+             const hall=test.querySelector('[data-reward-hall]'),groups=[...hall.querySelectorAll('[data-reward-podium]')];
+             const motions=hall.getAnimations({subtree:true});motions.forEach(a=>{a.pause();a.currentTime=0;});
+             const icons=[...hall.querySelectorAll('[data-reward-object]')];
+             const opacity=()=>icons.map(e=>+getComputedStyle(e).opacity);
+             const begin=opacity();
+             const sameGift=groups.map(g=>g.querySelector('.reward-arrive,.reward-yield')?.innerHTML??null);
+             motions.forEach(a=>a.finish());
+             return {beat:hall.dataset.rewardHall,pos:groups.map(g=>g.getAttribute('transform')),sameGift,
+               marks:icons.map(e=>e.dataset.rewardObject),motion:motions.length,begin,end:opacity(),
+               interval:Math.max(0,...motions.map(a=>a.effect.getComputedTiming().endTime))};
+           });
+         }finally{test.remove();}
+       });
+       const [settle,present,recall]=rewardRoom;
+       assert.deepEqual([settle.beat,present.beat,recall.beat],['arrival','gifts','recap']);
+       assert.deepEqual(settle.pos,present.pos);assert.deepEqual(recall.pos,present.pos);
+       assert.deepEqual(present.sameGift,recall.sameGift,'same three gifts start the next cut at the same spots');
+       assert.deepEqual([settle.marks,present.marks,recall.marks],[[],['gift','gift','gift'],['door','ears','web']]);
+       assert.deepEqual([settle.motion,present.motion,recall.motion],[0,3,6]);
+       for(const beat of [present,recall]){
+         assert.deepEqual(beat.begin,[0,0,0]);assert.deepEqual(beat.end,[1,1,1]);assert(beat.interval<=1100);
+       }
        // Audio cuts redraw the SVG. The next shot must begin where the flap/letter just ended.
        const seams=await page.evaluate(()=>{
          const test=document.createElement('div');test.setAttribute('aria-hidden','true');
