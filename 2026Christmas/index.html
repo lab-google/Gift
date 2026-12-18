@@ -124,6 +124,31 @@
 .park-entrance .park-landmark{animation:park-arrive .92s cubic-bezier(.22,.7,.24,1) both}
 @keyframes park-arrive{from{transform:translateY(10px);opacity:.65}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.park-entrance .park-landmark{animation:none}}
+
+/* A single book-cover composition; the original subtitle, title and Play stay real HTML. */
+.cover.cover-story{display:grid;align-items:center;min-height:clamp(450px,66vh,590px);padding:clamp(17px,3.7vw,46px);overflow:hidden;background:radial-gradient(ellipse at 75% 15%,#274b51,transparent 74%),linear-gradient(135deg,#19323f,#101f31 76%);text-align:left}
+.cover-layout{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);align-items:center;gap:clamp(17px,3vw,35px);width:100%}
+.cover-copy{min-width:0}
+.cover-story h1{margin:0 0 16px;font-size:clamp(31px,4.8vw,60px);text-shadow:0 3px 0 #5d3a2c;line-height:1.16}
+.cover-story p{margin:0 0 25px;font-size:clamp(16px,2.15vw,21px);filter:none;color:#eddfbc}
+.cover-page-art{margin:0;min-width:0;overflow:hidden;border-radius:23px;border:1px solid #d7b27890;box-shadow:0 14px 26px #020c1880,inset 0 0 15px #0004;aspect-ratio:37/25}
+.cover-page-art>svg{display:block;width:100%;height:100%}
+.cover-picture{transform-box:fill-box;transform-origin:center;animation:cover-picture-lift .9s cubic-bezier(.22,.65,.26,1) both}
+@keyframes cover-picture-lift{from{transform:translateY(13px);opacity:.54}to{transform:none;opacity:1}}
+@media(max-width:680px){
+ .cover.cover-story{min-height:0;text-align:center;padding:14px 14px 24px}
+ .cover-layout{display:flex;flex-direction:column;gap:20px}
+ .cover-page-art{order:-1;width:100%;max-width:460px;border-radius:18px}
+ .cover-story h1{margin-bottom:9px}
+ .cover-story p{margin-bottom:17px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .cover.cover-story{min-height:0;padding:12px}
+ .cover-layout{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:13px}
+ .cover-story h1{font-size:clamp(24px,4.8vw,38px)}
+ .cover-page-art{order:0}
+}
+@media(prefers-reduced-motion:reduce){.cover-picture{animation:none}}
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -325,7 +350,19 @@ if(scene!=="stairs")b+='<g transform="translate('+actorX+' '+actorY+') scale('+s
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
 function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}
 function ding(){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();let t=audio.currentTime;[523,659,784].forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.1);g.gain.linearRampToValueAtTime(.035,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.1+.35);o.connect(g).connect(audio.destination);o.start(t+i*.1);o.stop(t+i*.1+.4)})}catch(e){}}
-function cover(){stop();screen.innerHTML='<div class="cover"><div>'+svg(santa("wave"),"0 0 260 235").replace("<svg ","<svg class=\"art\" ")+'<h1>聖誕老人的<br>三封魔法密信</h1><p>'+name+'的聖誕大冒險</p><button class="gold" id="start">▶ 播放故事</button></div></div>';$("start").onclick=()=>play(0)}
+function coverIllustration(){
+ const garden=backdrop("night")+'<rect x="115" y="25" width="730" height="490" rx="19" fill="none" stroke="#f2c986" stroke-opacity=".48" stroke-width="3"/><path d="M148 83V55h31m630 28V55h-31M148 457v27h31m630-27v27h-31" stroke="#f2cc85" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ const ornament='<path d="M180 377Q262 332 339 374Q665 325 795 392" fill="none" stroke="#fff6dd" stroke-opacity=".58" stroke-width="3"/><ellipse cx="522" cy="435" rx="178" ry="15" fill="#596e75" opacity=".32"/><g fill="#ffe1a0"><path d="M290 143l4 10 11 4-11 4-4 11-4-11-10-4 10-4Z"/><path d="M674 122l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><path d="M742 330l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></g>';
+ const santaArt='<g transform="translate(345 101) scale(1.46)">'+santa("wave")+'</g>';
+ const letters=[[222,302,112,-13],[662,227,118,11],[637,368,105,-7]].map(([x,y,width,turn],i)=>
+   '<g data-cover-mail="'+(i+1)+'" transform="rotate('+turn+' '+x+' '+y+')">'+envelope(x,y,width,colors[i],"closed",String(i+1))+'</g>').join("");
+ return svg(garden+ornament+'<g class="cover-picture">'+santaArt+letters+'</g>',"110 20 740 500");
+}
+function cover(){
+ stop();
+ screen.innerHTML='<div class="cover cover-story"><div class="cover-layout"><div class="cover-copy"><h1>聖誕老人的<br>三封魔法密信</h1><p>'+name+'的聖誕大冒險</p><button class="gold" id="start">▶ 播放故事</button></div><div class="cover-page-art" aria-hidden="true">'+coverIllustration()+'</div></div></div>';
+ $("start").onclick=()=>play(0);
+}
 function menu(){stop();screen.innerHTML='<div class="menu"><h1>三封魔法密信</h1><div class="letters">'+[1,2,3].map(i=>'<button class="letter" data-part="'+i+'" '+""+'>'+svg(envelope(5,10,190,colors[i-1],"closed",String(i)),"0 0 210 165")+'<strong>'+titles[i]+'</strong><small>'+times[i]+'</small><span class="status">'+(state.done.includes(i)?"已找到禮物":"打開魔法信")+'</span></button>').join("")+'</div><button class="gold" id="ending" '+(state.done.length!==3?"disabled":"")+'>觀看冒險結局</button><div class="tools"><button id="intro">重播序章</button><button id="reset">重新開始</button></div></div>';screen.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>play(+b.dataset.part));$("ending").onclick=()=>play(4);$("intro").onclick=()=>play(0);$("reset").onclick=()=>{if(confirm("清除全部尋寶進度？")){state={intro:false,done:[]};save();cover()}}}
 function play(n){console.warn('Recorded audio player is loading')}
 function togglePause(){}

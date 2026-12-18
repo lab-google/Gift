@@ -19,6 +19,19 @@ async function test(browser,options,label){
    if(fs.existsSync(manifest)){
      const data=JSON.parse(fs.readFileSync(manifest,'utf8'));
      if(folder==='2026Christmas'){
+       const openingCover=await page.evaluate(()=>{
+         const artwork=document.querySelector('.cover-page-art'),picture=artwork.querySelector('.cover-picture');
+         const title=document.querySelector('.cover h1'),button=document.querySelector('#start');
+         const art=artwork.getBoundingClientRect(),copy=title.getBoundingClientRect();
+         const all=picture.getAnimations(),duration=all[0]?.effect.getComputedTiming().endTime??0;
+         return {title:title.textContent,button:button.textContent,hidden:artwork.getAttribute('aria-hidden'),
+           envelopes:[...artwork.querySelectorAll('[data-cover-mail]')].map(e=>e.dataset.coverMail),duration,
+           clear:art.right<=copy.left||copy.right<=art.left||art.bottom<=copy.top||copy.bottom<=art.top,
+           ctaVisible:button.getBoundingClientRect().bottom<=innerHeight};
+       });
+       assert.equal(openingCover.title,"聖誕老人的三封魔法密信");assert.equal(openingCover.button,"▶ 播放故事");
+       assert.equal(openingCover.hidden,"true");assert.deepEqual(openingCover.envelopes,["1","2","3"]);
+       assert(openingCover.duration>0&&openingCover.duration<=1200&&openingCover.clear&&openingCover.ctaVisible);
        // Audio cuts redraw the SVG. The next shot must begin where the flap/letter just ended.
        const seams=await page.evaluate(()=>{
          const test=document.createElement('div');test.setAttribute('aria-hidden','true');
