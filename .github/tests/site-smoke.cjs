@@ -157,6 +157,22 @@ async function test(browser,options,label){
          anchor:"translate(490 58)",shapes:[[4,c.year],[2,c.month]],gap:19,plateAnimations:c.move,hiddenAnswer:true
        }));
        assert.deepEqual(codeClue,expectedClue);
+       const castleCues=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         try{
+           let home=null;
+           return ['search','point','walk','think'].map(pose=>{
+             test.innerHTML=draw('castle',pose,true,2);
+             const deck=test.querySelector('[data-castle]'),mark=deck.querySelector('[data-castle-focus]'),body=deck.querySelector('.castle-body');
+             if(home===null)home=body.innerHTML;
+             return {stable:home===body.innerHTML,anchor:deck.getAttribute('transform'),motion:body.getAnimations().length,
+               focus:mark?.getAttribute('data-castle-focus')??null,focusAnchor:mark?.getAttribute('transform')??null,extraText:deck.querySelectorAll('text').length};
+           });
+         }finally{test.remove();}
+       });
+       assert.deepEqual(castleCues,[[1,null,null],[0,"roof","translate(182 61)"],[0,"side","translate(305 150)"],[0,"base","translate(178 226)"]]
+         .map(([motion,focus,focusAnchor])=>({stable:true,anchor:"translate(466 71)",motion,focus,focusAnchor,extraText:0})));
+
 
 
 
