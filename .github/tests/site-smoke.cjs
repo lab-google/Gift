@@ -172,6 +172,29 @@ async function test(browser,options,label){
        });
        assert.deepEqual(castleCues,[[1,null,null],[0,"roof","translate(182 61)"],[0,"side","translate(305 150)"],[0,"base","translate(178 226)"]]
          .map(([motion,focus,focusAnchor])=>({stable:true,anchor:"translate(466 71)",motion,focus,focusAnchor,extraText:0})));
+       const parkContinuity=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         const shots=[['web','shock'],['web','search'],['webKids','cheer'],['clue','idle'],['clue','think'],['clue','wave']];
+         try{
+           let rig=null,reference=null;
+           const visible=shots.map(([name,pose])=>{
+             test.innerHTML=draw(name,pose,true,3);
+             const frame=test.querySelector('[data-park-frame]'),subject=frame.querySelector('.park-landmark');
+             rig??=subject.innerHTML;
+             if(name==='clue')reference??=test.querySelector('svg').innerHTML;
+             return {sameRig:rig===subject.innerHTML,motion:subject.getAnimations().length,frame:frame.getAttribute('data-park-frame'),
+               anchor:frame.getAttribute('transform'),sameReference:name==='clue'?reference===test.querySelector('svg').innerHTML:true};
+           });
+           test.innerHTML=parkReference();
+           return {visible,expandedMatches:reference===test.querySelector('svg').innerHTML};
+         }finally{test.remove();}
+       });
+       assert.deepEqual(parkContinuity,{
+         visible:[['story',1],['story',0],['story',0],['reference',0],['reference',0],['reference',0]].map(([frame,motion])=>({
+           sameRig:true,motion,frame,anchor:frame==='story'?'translate(290 42) scale(.67)':'translate(98 -47) scale(.81)',sameReference:true
+         })),expandedMatches:true
+       });
+
 
 
 
