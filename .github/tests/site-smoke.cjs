@@ -37,6 +37,31 @@ async function test(browser,options,label){
          assert.equal(peek[0],-13);assert.deepEqual(cut,[peek[0],peek[1],false]);
          assert(cut[1]<0&&pull[0]<cut[0],'already-open letter must rise rather than reseal');
        }
+       // Position and motion must use separate SVG elements. Transforms on
+       // the motion layer may change only local coordinates, not placement.
+       const cluePositions=await page.evaluate(()=>{
+         const test=document.createElement('div');
+         test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         try{
+           return [['ears',2],['webKids',3],['map',3]].map(([scene,part])=>{
+             test.innerHTML=draw(scene,'idle',false,part);
+             return [...test.querySelectorAll('[data-clue]')].map(e=>{
+               const read=()=>{const m=e.ownerSVGElement.getCTM().inverse().multiply(e.getCTM());return [Math.round(m.e),Math.round(m.f)];};
+               const local=e.firstElementChild,animation=local.getAnimations()[0];
+               if(!animation)throw new Error('clue motion missing');
+               animation.pause();animation.currentTime=0;
+               const before=read(),start=getComputedStyle(local).transform;
+               animation.currentTime=430;
+               return [before,read(),start!==getComputedStyle(local).transform];
+             });
+           });
+         }finally{test.remove();}
+       });
+       assert.deepEqual(cluePositions,[
+         [[[580,235],[580,235],true]],
+         [[[500,235],[500,235],true],[[600,270],[600,270],true],[[700,235],[700,235],true]],
+         [[[500,126],[500,126],true]]
+       ]);
      }
      for(const chapter of data.chapters){
        const response=await context.request.get(url+'voice/'+encodeURIComponent(chapter.file));

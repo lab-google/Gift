@@ -23,6 +23,21 @@
  .mail-fly,.mail-open .mail-face,.mail-open .mail-inner-flap,.mail-open .mail-sheet,.mail-paper .mail-sheet{animation:none}
  .mail-open .mail-face{visibility:hidden}.mail-open .mail-sheet{transform:translateY(-13px)}.mail-paper .mail-sheet{transform:translateY(-45px)}
 }
+
+/* Scene coordinates stay on the outer SVG group; CSS moves only its local actor. */
+.clue-rabbit,.clue-children,.clue-map{transform-box:fill-box;transform-origin:center bottom}
+.clue-rabbit{animation:clue-listen 2.3s ease-in-out infinite}
+.clue-children{animation:clue-hop 2.4s ease-in-out infinite;animation-delay:var(--clue-delay,0s)}
+.clue-map{animation:clue-map-open .8s cubic-bezier(.2,.75,.25,1) both}
+.clue-map-route{stroke-dasharray:1;animation:clue-route 1.25s .55s ease-out both}
+@keyframes clue-listen{0%,100%{transform:none}42%{transform:translateY(-12px) rotate(-4deg)}64%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes clue-hop{0%,55%,100%{transform:none}24%{transform:translateY(-12px) rotate(-5deg)}40%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes clue-map-open{from{opacity:0;transform:translateY(17px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes clue-route{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){
+ .clue-rabbit,.clue-children,.clue-map,.clue-map-route{animation:none}
+ .clue-map-route{stroke-dashoffset:0}
+}
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -130,6 +145,9 @@ function flightScene(scene){
  '<path d="'+rope+'" stroke="#492719" stroke-width="10" fill="none"/><path d="'+rope+'" stroke="#f7c658" stroke-width="5" fill="none"/><circle cx="'+endX+'" cy="'+endY+'" r="5" fill="#ffc849" stroke-width="2"/></g>'+
  (scene==="lost"?flightGifts():"");
 }
+function clueActor(x,y,key,shape,delay=0){
+ return '<g data-clue="'+key+'" transform="translate('+x+' '+y+')"><g class="clue-'+key+'" style="--clue-delay:'+delay+'s">'+shape+'</g></g>';
+}
 function draw(scene,pose,talking,part){if(scene==="clue")return svg('<g class="zoom">'+park()+'</g>');let b=backdrop(scene), actorX=80,actorY=220,scale=1.12;
 if(scene==="night"||scene==="house"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(flightScenes.has(scene)){b+=flightScene(scene);actorX=flightLayout.santa.x;actorY=flightLayout.santa.y;scale=flightLayout.santa.scale;}
@@ -140,10 +158,20 @@ if(scene==="cloud")b+='<g class="spark">'+gift(690,110,75,"#d54d48")+'</g>';
 if(scene==="stairs"){b+='<g stroke="#a6864d" stroke-width="3" fill="#efd194">'+Array.from({length:8},(_,i)=>'<rect x="'+(350+i*65)+'" y="'+(418-i*35)+'" width="73" height="40" rx="4"/>').join("")+'</g>';actorX=305;actorY=260;scale=.82}
 if(["door","lock","year","month"].includes(scene)){b+='<g transform="translate(525 75)"><path d="M0 340V110Q0 0 150 0Q300 0 300 110V340Z" fill="#6c554b" stroke="#e5bf76" stroke-width="9"/><path d="M25 340V110Q25 22 150 22Q275 22 275 110V340Z" fill="#a77d58" stroke="#51392e" stroke-width="4"/><rect x="22" y="145" width="256" height="96" rx="15" fill="#183343" stroke="#f4ce7e" stroke-width="4"/>'+Array.from({length:6},(_,i)=>'<rect x="'+(36+i*39)+'" y="162" width="34" height="54" rx="6" fill="'+((scene==="year"&&i<4)||(scene==="month"&&i>=4)?'#ffdc7c':'#29475b')+'" stroke="#f5d397" stroke-width="2"/><text x="'+(53+i*39)+'" y="199" fill="'+((scene==="year"&&i<4)||(scene==="month"&&i>=4)?'#42321f':'#e5d5af')+'" text-anchor="middle" font-size="26">?</text>').join("")+'</g>'}
 if(scene==="lift"||scene==="up"){b+='<g '+(scene==="up"?'class="rise"':'')+'><rect x="540" y="140" width="245" height="270" rx="28" fill="#d4d5c5" stroke="#e7c77c" stroke-width="7"/><rect x="560" y="165" width="205" height="213" rx="12" fill="#577d94"/><path d="M662 165V378" stroke="#e9d2a5" stroke-width="5"/><path d="M642 127L662 95L682 127" fill="#ffe7a8"/></g>'}
-if(scene==="ears")b+='<g class="bob" transform="translate(580 235)"><ellipse cx="0" cy="0" rx="24" ry="67" transform="rotate(-13)" fill="#b9ab93"/><ellipse cx="64" cy="-4" rx="24" ry="67" transform="rotate(13 64 -4)" fill="#b9ab93"/><ellipse cx="0" cy="-9" rx="10" ry="49" fill="#e2aaa5"/><ellipse cx="64" cy="-13" rx="10" ry="49" fill="#e2aaa5"/></g><g fill="#3c6b56"><ellipse cx="580" cy="347" rx="110" ry="70"/><ellipse cx="680" cy="355" rx="125" ry="64"/><ellipse cx="760" cy="368" rx="100" ry="55"/></g>';
+if(scene==="ears"){
+ const ears='<g stroke="#674e45" stroke-width="2.5"><g transform="rotate(-13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><g transform="translate(64 -4) rotate(13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g></g>';
+ b+=clueActor(580,235,'rabbit',ears)+'<g fill="#3c6b56"><ellipse cx="580" cy="347" rx="110" ry="70"/><ellipse cx="680" cy="355" rx="125" ry="64"/><ellipse cx="760" cy="368" rx="100" ry="55"/></g>';
+}
 if(scene==="castle")b+=castle();
-if(scene==="web"||scene==="webKids"){b+='<g transform="translate(290 60) scale(.67)">'+park()+'</g>';if(scene==="webKids")b+=[0,1,2].map(i=>'<g class="bob" transform="translate('+(500+i*100)+' '+(235+i%2*35)+')" stroke="#332d2d" stroke-width="7" stroke-linecap="round"><circle cy="-12" r="11" fill="#eac29c" stroke="none"/><path d="M0 3V34M0 12L-18 -5M0 12L18 -5M0 34L-15 52M0 34L15 50" stroke="'+["#d65c54","#e3b548","#6e9dcc"][i]+'"/></g>').join("")}
-if(scene==="map")b+='<g class="paper" transform="translate(500 170)"><rect width="310" height="220" rx="10" fill="#f3d9a5" stroke="#ac7b43" stroke-width="5"/><path d="M35 175Q100 22 185 130T270 40" fill="none" stroke="#a05649" stroke-width="6" stroke-dasharray="10 10"/><path d="M230 70l30 30m0 -30l-30 30" stroke="#a83a36" stroke-width="8"/></g>';
+if(scene==="web"||scene==="webKids"){
+ b+='<g transform="translate(290 60) scale(.67)">'+park()+'</g>';
+ if(scene==="webKids")b+=[0,1,2].map(i=>clueActor(500+i*100,235+i%2*35,'children','<g stroke="#332d2d" stroke-width="7" stroke-linecap="round"><circle cy="-12" r="11" fill="#eac29c" stroke="none"/><path d="M0 3V34M0 12L-18 -5M0 12L18 -5M0 34L-15 52M0 34L15 50" stroke="'+["#d65c54","#e3b548","#6e9dcc"][i]+'"/></g>',-.26*i)).join("");
+}
+if(scene==="map"){
+ const route='M35 175Q100 22 185 130T270 40';
+ const parchment='<rect x="4" y="7" width="310" height="220" rx="11" fill="#142428" opacity=".31"/><path d="M12 0H290L310 20V207Q310 220 298 220H12Q0 220 0 208V12Q0 0 12 0Z" fill="#f3d9a5" stroke="#ac7b43" stroke-width="5"/><path d="M290 2V22H308M13 13H280M13 205H297" fill="none" stroke="#c19259" stroke-width="2"/><path d="'+route+'" fill="none" stroke="#a05649" stroke-opacity=".36" stroke-width="5" stroke-dasharray="9 9"/><path d="'+route+'" pathLength="1" class="clue-map-route" fill="none" stroke="#a05649" stroke-width="6" stroke-linecap="round"/><circle cx="35" cy="175" r="6" fill="#a05649"/><path d="M260 31l20 20m0 -20l-20 20" stroke="#a83a36" stroke-width="7" stroke-linecap="round"/>';
+ b+=clueActor(500,126,'map','<g transform="scale(.88)">'+parchment+'</g>');
+}
 if(scene==="party"||scene==="threeGifts"||scene==="award"||scene==="recap"){b+=Array.from({length:35},(_,i)=>'<rect class="spark" x="'+(i*97%960)+'" y="'+(i*59%350)+'" width="7" height="15" rx="2" fill="'+['#e6be67','#df7873','#8fc8a1'][i%3]+'" transform="rotate('+i*13+' '+(i*97%960)+' '+(i*59%350)+')"/>').join("");if(scene==="threeGifts")b+=["#d64e46","#73ad85","#729aca"].map((c,i)=>gift(445+i*140,235-i%2*50,105,c)).join("");if(scene==="award")b+='<g transform="translate(420 112)"><rect width="460" height="285" rx="18" fill="#fff0c9" stroke="#c18e48" stroke-width="8"/><text x="230" y="67" text-anchor="middle" fill="#84502e" font-size="22">聖誕老人親自頒發</text><text x="230" y="120" text-anchor="middle" fill="#563c28" font-size="40" font-weight="bold">皇家聖誕小勇士</text><text x="230" y="165" text-anchor="middle" fill="#84502e" font-size="27">'+name+'</text><circle cx="230" cy="224" r="35" fill="#dfa83d"/><text x="230" y="237" text-anchor="middle" font-size="37" fill="#fff1ba">★</text></g>';if(scene==="recap")b+=envelope(520,170,250,"#e6bf67","closed","3")}
 b+='<g transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
