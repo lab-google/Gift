@@ -213,7 +213,8 @@ async function test(browser,options,label){
        assert.deepEqual(cluePositions,[
          [[[580,235],[580,235],true]],
          [[[500,235],[500,235],true],[[600,270],[600,270],true],[[700,235],[700,235],true]],
-         [[[500,126],[500,126],true]]
+         // Raised intentionally so the larger map stays clear of two caption lines.
+         [[[459,70],[459,70],true]]
        ]);
        const trip=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
