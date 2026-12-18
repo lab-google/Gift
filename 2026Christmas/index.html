@@ -226,6 +226,9 @@
  .farewell-landing:before,.farewell-landing:after,.farewell-card{animation:none}
 }
 
+.snow-print{animation:snow-press .38s var(--step-delay) cubic-bezier(.18,.62,.28,1) both}
+@keyframes snow-press{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.snow-print{animation:none}}
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -510,10 +513,23 @@ function rabbitHollow(hop){
  '<g fill="#ebca8d"><circle cx="499" cy="342" r="3"/><circle cx="508" cy="346" r="2"/><circle cx="763" cy="332" r="3"/><circle cx="754" cy="335" r="2"/><circle cx="817" cy="351" r="2.8"/></g></g>';
  return '<g data-rabbit-hollow="'+(hop?"hop":"listen")+'" class="'+(hop?"rabbit-leap":"rabbit-listen")+'">'+clueActor(580,235,'rabbit',ears)+hedge+'</g>';
 }
+function snowTrail(){
+ // ViewBox coordinates follow the top face of the drift. Alternate the hooves
+ // and narrow their stride/scale around the bend, rather than twinkling in the sky.
+ const steps=[[386,357,57,1.22],[462,328,56,1.06],[525,322,53,.97],[585,301,47,.86],[638,299,53,.75],[687,286,62,.67],[731,288,70,.60]];
+ const terrain='<defs><linearGradient id="trailSnow" x2=".34" y2="1"><stop stop-color="#f2f1de"/><stop offset=".56" stop-color="#b9d4d5"/><stop offset="1" stop-color="#779baa"/></linearGradient></defs>'+
+ '<path d="M208 407Q296 352 391 336Q473 307 561 288Q638 263 721 266Q797 265 875 283L960 316V540H208Z" fill="url(#trailSnow)"/>'+
+ '<path d="M235 394Q337 344 397 338Q460 315 513 307M555 293Q633 269 695 271M745 271Q790 268 855 282" fill="none" stroke="#fff5df" stroke-width="3" stroke-linecap="round"/>'+
+ '<path d="M248 435Q354 379 436 375T607 337Q706 313 809 325T960 343M337 455Q418 414 500 405m114-30q54-17 107-20" fill="none" stroke="#7599a7" stroke-width="3" stroke-opacity=".49" stroke-linecap="round"/>';
+ const toes='M-1-12C-4-17-11-9-12-1S-9 11-4 10Q0 6-1-12ZM2-11C6-17 13-9 13-2S10 10 6 10Q2 7 2-11Z';
+ const track=steps.map(([x,y,turn,scale],i)=>'<g data-reindeer-step="'+i+'" transform="translate('+x+' '+y+') rotate('+turn+') scale('+scale+')"><g class="snow-print" style="--step-delay:'+i*.21+'s">'+
+ '<path d="'+toes+'" fill="#f5f2d9" transform="translate(0 2.5)"/><path d="'+toes+'" fill="#547782"/><path d="M-3-10Q-7-10-9-3M5-10q4 1 5 7" fill="none" stroke="#355461" stroke-width="2" stroke-linecap="round"/><path d="M-10 14l-3 2m21-2 2 2" fill="none" stroke="#7e9e9f" stroke-width="2.5" stroke-linecap="round"/></g></g>').join('');
+ return '<g data-reindeer-trail>'+terrain+track+'</g>';
+}
 function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer");let b=inReward?rewardHall(scene):(scene==="web"||scene==="webKids")?parkLandscape():scene==="ears"?rabbitGrove():backdrop(scene),actorX=80,actorY=inReward?158:scene==="ears"?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
 if(scene==="night"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
-if(scene==="tracks")b+=Array.from({length:7},(_,i)=>'<g class="spark" fill="#ffe4a4"><ellipse cx="'+(420+i*58)+'" cy="'+(390-i*21)+'" rx="10" ry="6"/><circle cx="'+(425+i*58)+'" cy="'+(380-i*21)+'" r="3"/></g>').join("");
+if(scene==="tracks")b+=snowTrail();
 if(scene==="three")b+=colors.map((c,i)=>envelope(385+i*171,175+i%2*42,150,c,"closed",String(i+1))).join("")+times.slice(1,4).map((t,i)=>'<text x="'+(460+i*171)+'" y="335" text-anchor="middle" fill="#fff2c4" font-size="22">'+t+'</text>').join("");
 if(scene.startsWith("letter")){let mode=scene==="letterFly"?"fly":scene==="letterOpen"?"open":scene==="letterPaper"?"paper":"closed";if(mode==="paper")b+='<circle cx="615" cy="210" r="160" fill="url(#glow)"/>';b+=envelope(450,165,330,colors[part-1],mode,String(part))}
 if(scene==="cloud")b+=skyGiftScene(pose==="shock");

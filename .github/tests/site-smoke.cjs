@@ -34,6 +34,18 @@ async function test(browser,options,label){
        assert.equal(openingCover.title,"聖誕老人的三封魔法密信");assert.equal(openingCover.button,"▶ 播放故事");
        assert.equal(openingCover.hidden,"true");assert.deepEqual(openingCover.envelopes,["1","2","3"]);
        assert(openingCover.duration>0&&openingCover.duration<=1200&&openingCover.clear&&openingCover.ctaVisible);
+       const trail=await page.evaluate(()=>{
+         const preview=document.createElement('div');document.body.append(preview);
+         try{
+           preview.innerHTML=draw('tracks','search',true,0);
+           const groups=[...preview.querySelectorAll('[data-reindeer-step]')],ink=groups.map(g=>g.querySelector('.snow-print')),timeline=ink.map(e=>e.getAnimations()[0]);
+           const at=time=>{timeline.forEach(a=>{a.pause();a.currentTime=time});return ink.map(el=>Number(getComputedStyle(el).opacity));};
+           return {count:groups.length,early:at(450),settled:at(2000),near:groups[0].getBoundingClientRect().width,far:groups.at(-1).getBoundingClientRect().width};
+         }finally{preview.remove();}
+       });
+       assert.equal(trail.count,7);assert(trail.near>trail.far*1.55,'hoofprints recede along the snow');
+       assert(trail.early[0]>.99&&trail.early[1]>0&&trail.early[5]===0,'hoofprints appear in walking order');
+       assert(trail.settled.every(x=>x===1),'all hoofprints stay readable after the reveal');
        const sleighMotion=await page.evaluate(()=>{
          const test=document.createElement('div');
          const c=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[0];
