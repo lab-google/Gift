@@ -39,6 +39,10 @@
  .clue-map-route{stroke-dashoffset:0}
 }
 
+.hall-arrival [data-hall-beam]{animation:hall-warm 1.36s cubic-bezier(.24,.68,.35,1) both}
+@keyframes hall-warm{from{opacity:.24}to{opacity:.92}}
+@media(prefers-reduced-motion:reduce){.hall-arrival [data-hall-beam]{animation:none}}
+
 /* The cabin starts from the same stop across the narration cut. */
 .lift-cabin{transform:translateY(160px)}
 .lift-lamp{opacity:.24}
@@ -481,6 +485,24 @@ function landmarkSketch(){
 function clueActor(x,y,key,shape,delay=0){
  return '<g data-clue="'+key+'" transform="translate('+x+' '+y+')"><g class="clue-'+key+'" style="--clue-delay:'+delay+'s">'+shape+'</g></g>';
 }
+// The lock lives outdoors; after that hint the lift shares one interior set
+// so the cabin can start its established trip without a second lighting cut.
+function elevatorHall(arrival){
+ const opening='M424 383V147Q424 28 653 24Q874 28 874 147V383Z';
+ const stone=[
+  'M0 123H437m427 0h96M0 210H424m450 0h86M0 293H424m450 0h86M0 356H424m450 0h86',
+  'M171 0v123m86 0v87m-151 0v83m171 0v63m83-233v36m-5 51v83M912 0v123',
+  'M488 81l-19-32m80-3-9-28m69 10-1-20m91 20 4-18m64 40 12-23m42 48 22-25'
+ ].map((d,i)=>'<path d="'+d+'" fill="none" stroke="'+(i===2?'#596d75':'#68848b')+'" stroke-width="'+(i===2?3:2)+'" opacity=".55"/>').join('');
+ const lamps=[443,854].map(x=>'<g transform="translate('+x+' 177)"><path d="M-18 2h36l-6 24h-24Z" fill="#ba925c" stroke="#4c5155" stroke-width="3"/><path d="M-9 5h18l-4 16H-5Z" fill="#f1cf88"/><path d="M-21 0h42m-30 27h18" stroke="#d6ad75" stroke-width="3" stroke-linecap="round"/></g>').join('');
+ const glass='<path d="M283 276v-97q0-46 40-46t40 46v97Z" fill="url(#hall-window)" stroke="#566f78" stroke-width="8"/><path d="M324 140v135m-39-81h76" stroke="#547379" stroke-width="3"/><path d="M292 237q36-19 62-4m-62 14q42-16 62-4" fill="none" stroke="#c7d8cc" stroke-width="2.4" opacity=".55"/><path d="M278 277h91" stroke="#829d99" stroke-width="4" stroke-linecap="round"/>';
+ const tiles='<path d="M0 388Q496 355 960 388V540H0Z" fill="url(#hall-floor)"/><path d="M0 425Q476 393 960 425m-960 52q476-34 960 0m-960 42q476-32 960 1M-70 540l440-168m-229 168 311-169m-105 169 177-169m22 169 49-170m87 170-13-170m196 170-87-168m195 102-110-98" fill="none" stroke="#334b53" stroke-width="2.4" opacity=".64"/><path d="M446 374H858l26 12H421Z" fill="#797f7c" stroke="#4f6467" stroke-width="2"/><path d="M441 382h421m-430 7h444" stroke="#b0a494" stroke-width="2.4" stroke-linecap="round" opacity=".70"/>';
+ return '<g data-elevator-hall aria-hidden="true" class="'+(arrival?'hall-arrival':'')+'"><defs><linearGradient id="hall-wall" x2="0" y2="1"><stop stop-color="#29424f"/><stop offset="1" stop-color="#587279"/></linearGradient><linearGradient id="hall-niche" x2="0" y2="1"><stop stop-color="#142635"/><stop offset="1" stop-color="#3b5a61"/></linearGradient><linearGradient id="hall-floor" x2="0" y2="1"><stop stop-color="#516c70"/><stop offset="1" stop-color="#263f4d"/></linearGradient><linearGradient id="hall-window" x2="0" y2="1"><stop stop-color="#36566f"/><stop offset="1" stop-color="#9ab8bd"/></linearGradient><radialGradient id="hall-warm"><stop stop-color="#ffdf95" stop-opacity=".42"/><stop offset="1" stop-color="#f2ac53" stop-opacity="0"/></radialGradient></defs>'+
+  '<rect width="960" height="540" fill="url(#hall-wall)"/>'+stone+glass+
+  '<path d="'+opening+'" fill="url(#hall-niche)" stroke="#72908f" stroke-width="17"/><path d="M443 371V153Q443 43 653 42Q855 43 855 153V371" fill="none" stroke="#acac92" stroke-width="3" opacity=".66"/>'+
+  '<path d="M469 346h368m-362-19h355M474 132q58-62 179-63q120 0 176 66" fill="none" stroke="#7a9590" stroke-width="2" opacity=".48"/>'+tiles+
+  '<g data-hall-beam opacity=".92"><ellipse cx="653" cy="315" rx="255" ry="171" fill="url(#hall-warm)"/><ellipse cx="443" cy="193" rx="79" ry="73" fill="url(#hall-warm)"/><ellipse cx="854" cy="193" rx="79" ry="73" fill="url(#hall-warm)"/></g>'+lamps+'</g>';
+}
 function liftScene(travelling){
  const stops=[['top',53,'3'],['middle',133,'2'],['bottom',213,'1']];
  const landing=stops.map(([level,y,label])=>
@@ -598,7 +620,7 @@ function snowTrail(){
  '<path d="'+toes+'" fill="#f5f2d9" transform="translate(0 2.5)"/><path d="'+toes+'" fill="#547782"/><path d="M-3-10Q-7-10-9-3M5-10q4 1 5 7" fill="none" stroke="#355461" stroke-width="2" stroke-linecap="round"/><path d="M-10 14l-3 2m21-2 2 2" fill="none" stroke="#7e9e9f" stroke-width="2.5" stroke-linecap="round"/></g></g>').join('');
  return '<g data-reindeer-trail>'+terrain+track+'</g>';
 }
-function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears";let b=inReward?rewardHall(scene):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():backdrop(scene),actorX=80,actorY=inReward?158:groveScene?171:220,scale=1.12;
+function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears";let b=inReward?rewardHall(scene):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():scene==="lift"||scene==="up"?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward?158:groveScene?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
 if(scene==="night"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(scene==="tracks")b+=snowTrail();

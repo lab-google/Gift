@@ -279,6 +279,24 @@ async function test(browser,options,label){
        assert.equal(climbers.a.length,3);assert(climbers.sameFrame);
        assert(climbers.a.every((x,i)=>x[1]&&climbers.b[i][1]&&x[0]!==climbers.b[i][0]),'each climber changes weight without losing the actual rope');
        assert.deepEqual(climbers.hold,climbers.b,'paused story time holds all contacts');
+       const liftHall=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         const inspect=(scene,pose)=>{
+           host.innerHTML=draw(scene,pose,true,1);
+           const hall=host.querySelector('[data-elevator-hall]'),lift=host.querySelector('[data-lift]');
+           if(!hall)return null;
+           const light=hall.querySelector('[data-hall-beam]'),animation=light.getAnimations()[0];
+           if(animation){animation.pause();animation.currentTime=0;}
+           const entry=Number(getComputedStyle(light).opacity);
+           if(animation)animation.currentTime=1360;
+           return {art:hall.innerHTML,entry,settled:Number(getComputedStyle(light).opacity),anchor:lift.getAttribute('transform'),label:lift.querySelectorAll('.lift-lamp').length};
+         };
+         try{return ['cloud','lock','lift','up'].map((scene,i)=>inspect(scene,['shock','think','point','cheer'][i]));}finally{host.remove();}
+       });
+       assert.deepEqual(liftHall.slice(0,2),[null,null],'the hallway must not enter the lock exterior');
+       const [waitingHall,travellingHall]=liftHall.slice(2);
+       assert.deepEqual({...waitingHall,entry:.92},travellingHall);
+       assert.deepEqual([waitingHall.entry,waitingHall.settled,waitingHall.anchor,waitingHall.label],[.24,.92,'translate(513 54)',3]);
        const trip=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{
