@@ -88,6 +88,21 @@
  .stair-actor,.stair-lantern{animation:none}
  .stair-actor{transform:translate(396px,-156px)}
 }
+
+/* Keep the clue legible: only its approach and wake animate, never the parcel opacity. */
+.sky-parcel{transform-box:fill-box;transform-origin:center}
+.sky-gift-arrival .sky-parcel{animation:sky-gift-glide 1.8s cubic-bezier(.22,.59,.28,1) both}
+.sky-gift-arrival .sky-gift-wake{animation:sky-wake 1.75s ease-out both}
+@keyframes sky-gift-glide{
+ 0%{transform:translate(-133px,32px) rotate(-13deg) scale(.7)}
+ 64%{transform:translate(4px,-12px) rotate(3deg) scale(1.025)}
+ 100%{transform:none}
+}
+@keyframes sky-wake{0%,17%{opacity:0}45%{opacity:.69}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .sky-gift-arrival .sky-parcel,.sky-gift-arrival .sky-gift-wake{animation:none}
+ .sky-gift-wake{opacity:0}
+}
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -223,13 +238,20 @@ function stairScene(talking){
  const actor='<g data-stair-anchor transform="translate(344 350)"><g class="stair-actor"><g transform="translate(-77 -143) scale(.64)">'+santa('walk',talking)+'</g></g></g>';
  return '<g data-stairs>'+rail+treads+lamp+actor+'</g>';
 }
+function skyGiftScene(arrival){
+ const glow='<defs><radialGradient id="skyGiftHalo"><stop stop-color="#ffe097" stop-opacity=".32"/><stop offset="1" stop-color="#ffe097" stop-opacity="0"/></radialGradient><linearGradient id="skyGiftFront" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f17566"/><stop offset="1" stop-color="#b9373f"/></linearGradient></defs><ellipse cx="10" cy="1" rx="155" ry="116" fill="url(#skyGiftHalo)"/>';
+ const cloud='<path d="M-139 70Q-122 54-98 55Q-88 32-59 36Q-43 11-6 20Q25 10 48 31Q81 22 98 43Q128 40 144 63Q164 72 153 86Q60 108-91 98Q-151 92-139 70Z" fill="#aacad2" opacity=".92"/><path d="M-138 67Q-118 55-92 57Q-78 37-52 41Q-35 25-8 29Q29 19 46 41Q80 31 100 53Q131 50 146 69Q110 87 13 87Q-69 88-138 67Z" fill="#d9ebed"/><path d="M-100 77Q-38 95 39 90T113 84" fill="none" stroke="#80aabd" stroke-width="3" stroke-linecap="round" opacity=".55"/><ellipse cx="6" cy="71" rx="75" ry="13" fill="#5d879d" opacity=".32"/>';
+ const parcel='<path d="M-73-15L-57-33H76L72 55L58 66H-65Q-73 65-73 58Z" fill="url(#skyGiftFront)" stroke="#732f36" stroke-width="4" stroke-linejoin="round"/><path d="M76-33L81-16L75 54L58 66L61-17Z" fill="#972e3d" stroke="#732f36" stroke-width="3" stroke-linejoin="round"/><path d="M-79-25L-63-43H70L83-27V-11H-79Z" fill="#f87969" stroke="#873337" stroke-width="4" stroke-linejoin="round"/><path d="M-77-24H81M-66 46Q-29 57 44 50" fill="none" stroke="#ffd5aa" stroke-width="3" stroke-linecap="round" opacity=".52"/><path d="M-10-42H12V65H-10Z" fill="#ffcd71"/><path d="M-6-41V64" stroke="#fff1ac" stroke-width="4"/><path d="M0-41Q-50-44-47-64Q-44-82-24-69Q-10-62 0-41Q12-65 28-70Q50-78 45-59Q41-45 0-41Z" fill="#ffc962" stroke="#a66333" stroke-width="4" stroke-linejoin="round"/><path d="M-29-64l14 13m37-11-11 11" stroke="#ffeab2" stroke-width="3" stroke-linecap="round"/><circle cx="1" cy="-42" r="9" fill="#e9a94d" stroke="#a66333" stroke-width="2"/>';
+ const wake='<g class="sky-gift-wake" opacity="0" fill="none" stroke="#ffdf97" stroke-linecap="round"><path d="M-224 71Q-166 62-111 29Q-63-7 1-24" stroke-width="4" stroke-dasharray="2 13"/><path d="M-227 82Q-166 76-131 58" stroke-width="2.5"/></g>';
+ return '<g data-sky-gift class="'+(arrival?'sky-gift-arrival':'sky-gift-return')+'" transform="translate(700 197)">'+glow+wake+cloud+'<g class="sky-parcel">'+parcel+'</g><g fill="#ffe6a4"><path d="M-115-22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M108-31l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></g>';
+}
 function draw(scene,pose,talking,part){if(scene==="clue")return svg('<g class="zoom">'+park()+'</g>');let b=backdrop(scene), actorX=80,actorY=220,scale=1.12;
 if(scene==="night"||scene==="house"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(flightScenes.has(scene)){b+=flightScene(scene);actorX=flightLayout.santa.x;actorY=flightLayout.santa.y;scale=flightLayout.santa.scale;}
 if(scene==="tracks")b+=Array.from({length:7},(_,i)=>'<g class="spark" fill="#ffe4a4"><ellipse cx="'+(420+i*58)+'" cy="'+(390-i*21)+'" rx="10" ry="6"/><circle cx="'+(425+i*58)+'" cy="'+(380-i*21)+'" r="3"/></g>').join("");
 if(scene==="three")b+=colors.map((c,i)=>envelope(385+i*171,175+i%2*42,150,c,"closed",String(i+1))).join("")+times.slice(1,4).map((t,i)=>'<text x="'+(460+i*171)+'" y="335" text-anchor="middle" fill="#fff2c4" font-size="22">'+t+'</text>').join("");
 if(scene.startsWith("letter")){let mode=scene==="letterFly"?"fly":scene==="letterOpen"?"open":scene==="letterPaper"?"paper":"closed";if(mode==="paper")b+='<circle cx="615" cy="210" r="160" fill="url(#glow)"/>';b+=envelope(450,165,330,colors[part-1],mode,String(part))}
-if(scene==="cloud")b+='<g class="spark">'+gift(690,110,75,"#d54d48")+'</g>';
+if(scene==="cloud")b+=skyGiftScene(pose==="shock");
 if(scene==="stairs")b+=stairScene(talking);
 if(["door","lock","year","month"].includes(scene)){b+='<g transform="translate(525 75)"><path d="M0 340V110Q0 0 150 0Q300 0 300 110V340Z" fill="#6c554b" stroke="#e5bf76" stroke-width="9"/><path d="M25 340V110Q25 22 150 22Q275 22 275 110V340Z" fill="#a77d58" stroke="#51392e" stroke-width="4"/><rect x="22" y="145" width="256" height="96" rx="15" fill="#183343" stroke="#f4ce7e" stroke-width="4"/>'+Array.from({length:6},(_,i)=>'<rect x="'+(36+i*39)+'" y="162" width="34" height="54" rx="6" fill="'+((scene==="year"&&i<4)||(scene==="month"&&i>=4)?'#ffdc7c':'#29475b')+'" stroke="#f5d397" stroke-width="2"/><text x="'+(53+i*39)+'" y="199" fill="'+((scene==="year"&&i<4)||(scene==="month"&&i>=4)?'#42321f':'#e5d5af')+'" text-anchor="middle" font-size="26">?</text>').join("")+'</g>'}
 if(scene==="lift"||scene==="up")b+=liftScene(scene==="up");

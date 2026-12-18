@@ -119,6 +119,25 @@ async function test(browser,options,label){
          }finally{test.remove();}
        });
        assert.deepEqual(climb,{initial:[0,0],arrival:[396,-156],treads:7,fits:true,caption:"聖誕小勇士！"});
+       const skyGift=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         try{
+           test.innerHTML=draw('cloud','shock',true,1);
+           const arrival=test.querySelector('[data-sky-gift]'),parcel=arrival.querySelector('.sky-parcel'),a=parcel.getAnimations()[0];
+           const read=()=>{const m=new DOMMatrix(getComputedStyle(parcel).transform);return [m.e,Number(getComputedStyle(parcel).opacity)];};
+           a.pause();a.currentTime=0;const glide=read();a.finish();
+           const finish=read(),anchor=arrival.getAttribute('transform'),width=parcel.getBBox().width;
+           const sameArt=parcel.innerHTML,length=a.effect.getTiming().duration;
+           test.innerHTML=draw('cloud','search',true,1);
+           const parked=test.querySelector('[data-sky-gift]'),hold=parked.querySelector('.sky-parcel');
+           const shots=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[1].shots;
+           return {entering:glide[0]<-100,opaque:glide[1]===1&&finish[1]===1&&Number(getComputedStyle(hold).opacity)===1,
+             settled:finish[0]===0,large:width>150,continued:parked.getAttribute('transform')===anchor&&hold.innerHTML===sameArt,
+             staticReturn:hold.getAnimations().length===0,fits:length<=1000*(shots[5].start-shots[4].start)-1000};
+         }finally{test.remove();}
+       });
+       assert.deepEqual(skyGift,{entering:true,opaque:true,settled:true,large:true,continued:true,staticReturn:true,fits:true});
+
 
 
 
