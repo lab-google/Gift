@@ -147,6 +147,29 @@ async function test(browser,options,label){
        for(const beat of [present,recall]){
          assert.deepEqual(beat.begin,[0,0,0]);assert.deepEqual(beat.end,[1,1,1]);assert(beat.interval<=1100);
        }
+       const groveCut=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         const sample=(scene,pose)=>{
+           host.innerHTML=draw(scene,pose,true,2);
+           const svg=host.querySelector('svg'),grove=svg.querySelector('[data-grove-frame]');
+           const leaves=[grove.querySelector('[data-grove-entry-left]'),grove.querySelector('[data-grove-entry-right]')];
+           const marks=()=>leaves.map(e=>new DOMMatrix(getComputedStyle(e).transform).e);
+           const animations=leaves.flatMap(e=>e.getAnimations());
+           animations.forEach(a=>{a.pause();a.currentTime=0;});
+           const start=marks();
+           animations.forEach(a=>{a.currentTime=1600;});
+           return {from:start,to:marks(),landscape:svg.firstElementChild.innerHTML,hedge:svg.querySelector('[data-rabbit-root-set]').innerHTML,
+             anchor:svg.querySelector('[data-grove-actor]').getAttribute('transform'),ears:svg.querySelectorAll('[data-clue="rabbit"]').length};
+         };
+         try{return [sample('forest','shock'),sample('ears','search'),sample('ears','cheer')];}
+         finally{host.remove();}
+       });
+       assert.deepEqual(groveCut[0].from,[76,106]);assert.deepEqual(groveCut[0].to,[0,0]);
+       for(const shot of groveCut.slice(1)){
+         assert.equal(shot.landscape,groveCut[0].landscape);assert.equal(shot.hedge,groveCut[0].hedge);
+         assert.equal(shot.anchor,groveCut[0].anchor);assert.deepEqual(shot.from,groveCut[0].to);
+       }
+       assert.deepEqual(groveCut.map(x=>x.ears),[0,1,1],'the visual bridge must not reveal the animal before the spoken clue');
        const rabbitClue=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;visibility:hidden;width:320px';document.body.append(test);
          const inspect=(pose,times)=>{
