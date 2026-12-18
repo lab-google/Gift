@@ -18,6 +18,26 @@ async function test(browser,options,label){
    const manifest=path.join(root,folder,'voice','manifest.json');
    if(fs.existsSync(manifest)){
      const data=JSON.parse(fs.readFileSync(manifest,'utf8'));
+     if(folder==='2026Christmas'){
+       // Audio cuts redraw the SVG. The next shot must begin where the flap/letter just ended.
+       const seams=await page.evaluate(()=>{
+         const test=document.createElement('div');test.setAttribute('aria-hidden','true');
+         test.style.cssText='position:fixed;width:320px;pointer-events:none;visibility:hidden';document.body.append(test);
+         const pose=(scene,n,end)=>{
+           test.innerHTML=draw(scene,'idle',false,n);
+           const mail=test.querySelector('.mail'),sheet=mail.querySelector('.mail-sheet'),flap=mail.querySelector('.mail-inner-flap');
+           for(const a of mail.getAnimations({subtree:true})){a.pause();if(end)a.finish();else a.currentTime=0;}
+           const matrix=e=>new DOMMatrix(getComputedStyle(e).transform);
+           return [matrix(sheet).f,matrix(flap).d,mail.querySelector('.mail-face')!==null];
+         };
+         try{return [1,2,3].map(n=>[pose('letterOpen',n,true),pose('letterPaper',n,false),pose('letterPaper',n,true)]);}
+         finally{test.remove();}
+       });
+       for(const [peek,cut,pull] of seams){
+         assert.equal(peek[0],-13);assert.deepEqual(cut,[peek[0],peek[1],false]);
+         assert(cut[1]<0&&pull[0]<cut[0],'already-open letter must rise rather than reseal');
+       }
+     }
      for(const chapter of data.chapters){
        const response=await context.request.get(url+'voice/'+encodeURIComponent(chapter.file));
        assert(response.ok(),chapter.file);
