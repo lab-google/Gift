@@ -60,11 +60,21 @@
  .lift-travel .lift-cabin{transform:none}
  .lift-travel .lift-top{opacity:1}
 }
+
+/* Keep the same certificate between narration cuts; unveil only its lettering and seal. */
+.award-card,.award-seal{transform-box:fill-box;transform-origin:center}
+.award-intro .award-card{animation:award-settle .95s cubic-bezier(.2,.67,.2,1) both}
+.award-unveiled .award-title{animation:award-lettering .56s ease-out both}
+.award-unveiled .award-seal{animation:award-stamp .8s .24s cubic-bezier(.2,.7,.24,1) both}
+@keyframes award-settle{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes award-lettering{from{opacity:0}to{opacity:1}}
+@keyframes award-stamp{0%{opacity:0;transform:scale(1.25)}50%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.award-intro .award-card,.award-unveiled .award-title,.award-unveiled .award-seal{animation:none}}
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), screen=$("screen"), NS="http://www.w3.org/2000/svg";
-const titles=["故事開始","第一封魔法信","第二封魔法信","第三封魔法信","皇家聖誕小勇士"],times=["","上午 10:00","中午 12:00","下午 17:30",""],colors=["#e6bf67","#a2c895","#9bbce6"];
+const titles=["故事開始","第一封魔法信","第二封魔法信","第三封魔法信","冒險結局"],times=["","上午 10:00","中午 12:00","下午 17:30",""],colors=["#e6bf67","#a2c895","#9bbce6"];
 const name="陳寶小弟弟";
 const data=[
 [[3,"","night","idle"],[5,"霍霍霍！聖誕快樂，"+name+"！","night","wave"],[6,"昨天晚上，我坐著雪橇飛過你家的時候，","sleigh","bag"],[5,"突然吹來一陣好大好大的風！","storm","shock"],[7,"糟糕！我準備給你的三份聖誕禮物，全部被吹走了！","lost","sad"],[6,"還好，我的馴鹿找到了它們留下的線索。","tracks","search"],[8,"今天，我會偷偷送給你三封魔法信，告訴你要去哪裡找禮物。","three","book"],[6,"你準備好了嗎？開始我們的聖誕大冒險吧！","night","cheer"]],
@@ -178,6 +188,13 @@ function liftScene(travelling){
  const car='<rect x="38" y="22" width="125" height="70" rx="7" fill="#192c3d" opacity=".45"/><rect x="33" y="18" width="125" height="71" rx="8" fill="#ddbd83" stroke="#714f37" stroke-width="2.5"/><rect x="43" y="28" width="48" height="51" rx="4" fill="#5f8998"/><rect x="99" y="28" width="49" height="51" rx="4" fill="#42667d"/><path d="M48 33H86M104 33H143" stroke="#a8c9c4" stroke-width="1.5"/><path d="M95 25V83" stroke="#8d6239" stroke-width="2"/><circle cx="85" cy="58" r="3" fill="#ffe7aa"/><circle cx="104" cy="58" r="3" fill="#ffe7aa"/><path d="M41 85H150" stroke="#9a7651" stroke-width="2"/>';
  return '<g data-lift transform="translate(513 54)" class="'+(travelling?'lift-travel':'lift-wait')+'">'+details+'<g class="lift-cabin">'+car+'</g></g>';
 }
+function awardScene(revealed){
+ const card='<rect x="6" y="8" width="467" height="225" rx="17" fill="#152a36" opacity=".30"/><rect width="467" height="225" rx="17" fill="#fff0c9" stroke="#b57b40" stroke-width="5"/><rect x="11" y="11" width="445" height="203" rx="10" fill="none" stroke="#dbb576" stroke-width="2"/><path d="M23 48V25H47M420 25H444V48M23 177V200H47M420 200H444V177" stroke="#af7646" stroke-width="3" fill="none"/><path d="M56 57H411M56 181H324" fill="none" stroke="#dfbb7d" stroke-width="2"/><text x="234" y="43" text-anchor="middle" fill="#765030" font-size="24">聖誕老人親自頒發</text><text x="234" y="155" text-anchor="middle" fill="#765030" font-size="30">'+name+'</text>';
+ const plaque='<path d="M83 108H384M128 116H340" fill="none" stroke="#af8053" opacity=".3" stroke-width="3" stroke-linecap="round"/>';
+ const inscription='<text class="award-title" x="234" y="113" text-anchor="middle" fill="#4e3526" font-size="44" font-weight="bold">皇家聖誕小勇士</text>';
+ const frame='<g transform="translate(368 175)"><circle r="28" fill="none" stroke="#b78351" stroke-width="2" stroke-dasharray="2 4"/>'+(revealed?'<g class="award-seal"><path d="M-11 7L-18 33l13-5 6 8 6-18 9 12 3-25Z" fill="#a6443c"/><circle r="25" fill="#dfad4a" stroke="#a66b31" stroke-width="3"/><circle r="20" fill="none" stroke="#f9db91" stroke-width="2"/><path d="M0-13l3.8 8 8.7 1.4-6.3 6.2 1.6 8.6L0 7.4l-7.8 4.2 1.6-8.6-6.3-6.2 8.7-1.4Z" fill="#fff1ba"/></g>':'')+'</g>';
+ return '<g data-award transform="translate(386 87)" class="'+(revealed?'award-unveiled':'award-intro')+'"><g class="award-card">'+card+(revealed?inscription:plaque)+frame+'</g></g>';
+}
 function draw(scene,pose,talking,part){if(scene==="clue")return svg('<g class="zoom">'+park()+'</g>');let b=backdrop(scene), actorX=80,actorY=220,scale=1.12;
 if(scene==="night"||scene==="house"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(flightScenes.has(scene)){b+=flightScene(scene);actorX=flightLayout.santa.x;actorY=flightLayout.santa.y;scale=flightLayout.santa.scale;}
@@ -202,7 +219,7 @@ if(scene==="map"){
  const parchment='<rect x="4" y="7" width="310" height="220" rx="11" fill="#142428" opacity=".31"/><path d="M12 0H290L310 20V207Q310 220 298 220H12Q0 220 0 208V12Q0 0 12 0Z" fill="#f3d9a5" stroke="#ac7b43" stroke-width="5"/><path d="M290 2V22H308M13 13H280M13 205H297" fill="none" stroke="#c19259" stroke-width="2"/><path d="'+route+'" fill="none" stroke="#a05649" stroke-opacity=".36" stroke-width="5" stroke-dasharray="9 9"/><path d="'+route+'" pathLength="1" class="clue-map-route" fill="none" stroke="#a05649" stroke-width="6" stroke-linecap="round"/><circle cx="35" cy="175" r="6" fill="#a05649"/><path d="M260 31l20 20m0 -20l-20 20" stroke="#a83a36" stroke-width="7" stroke-linecap="round"/>';
  b+=clueActor(500,126,'map','<g transform="scale(.88)">'+parchment+'</g>');
 }
-if(scene==="party"||scene==="threeGifts"||scene==="award"||scene==="recap"){b+=Array.from({length:35},(_,i)=>'<rect class="spark" x="'+(i*97%960)+'" y="'+(i*59%350)+'" width="7" height="15" rx="2" fill="'+['#e6be67','#df7873','#8fc8a1'][i%3]+'" transform="rotate('+i*13+' '+(i*97%960)+' '+(i*59%350)+')"/>').join("");if(scene==="threeGifts")b+=["#d64e46","#73ad85","#729aca"].map((c,i)=>gift(445+i*140,235-i%2*50,105,c)).join("");if(scene==="award")b+='<g transform="translate(420 112)"><rect width="460" height="285" rx="18" fill="#fff0c9" stroke="#c18e48" stroke-width="8"/><text x="230" y="67" text-anchor="middle" fill="#84502e" font-size="22">聖誕老人親自頒發</text><text x="230" y="120" text-anchor="middle" fill="#563c28" font-size="40" font-weight="bold">皇家聖誕小勇士</text><text x="230" y="165" text-anchor="middle" fill="#84502e" font-size="27">'+name+'</text><circle cx="230" cy="224" r="35" fill="#dfa83d"/><text x="230" y="237" text-anchor="middle" font-size="37" fill="#fff1ba">★</text></g>';if(scene==="recap")b+=envelope(520,170,250,"#e6bf67","closed","3")}
+if(scene==="party"||scene==="threeGifts"||scene==="award"||scene==="recap"){b+=Array.from({length:35},(_,i)=>'<rect class="spark" x="'+(i*97%960)+'" y="'+(i*59%350)+'" width="7" height="15" rx="2" fill="'+['#e6be67','#df7873','#8fc8a1'][i%3]+'" transform="rotate('+i*13+' '+(i*97%960)+' '+(i*59%350)+')"/>').join("");if(scene==="threeGifts")b+=["#d64e46","#73ad85","#729aca"].map((c,i)=>gift(445+i*140,235-i%2*50,105,c)).join("");if(scene==="award")b+=awardScene(pose==="cheer");if(scene==="recap")b+=envelope(520,170,250,"#e6bf67","closed","3")}
 b+='<g transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
 function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}

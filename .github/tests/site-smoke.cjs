@@ -81,6 +81,32 @@ async function test(browser,options,label){
        assert.equal(trip.from,trip.waiting,'elevator cannot teleport across an audio cut');
        assert.equal(trip.to,0);assert.equal(trip.top,1);
        assert(trip.length<=trip.shot-500,'arrival must be visible before the next audio cut');
+       const award=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         try{
+           test.innerHTML=draw('award','book',false,4);
+           const intro=test.querySelector('[data-award]'),before=intro.getAttribute('transform'),card=intro.querySelector('.award-card');
+           const introAnimation=card.getAnimations()[0],introLength=introAnimation.effect.getTiming().duration;
+           introAnimation.finish();
+           const sameCard=e=>e.querySelector('rect').outerHTML;
+           const shownEarly=!!intro.querySelector('.award-title,.award-seal'),base=sameCard(intro);
+           test.innerHTML=draw('award','cheer',true,4);
+           const reveal=test.querySelector('[data-award]'),title=reveal.querySelector('.award-title'),seal=reveal.querySelector('.award-seal');
+           const animations=[...title.getAnimations(),...seal.getAnimations()];
+           const revealLength=Math.max(...animations.map(a=>a.effect.getComputedTiming().endTime));
+           for(const motion of animations){motion.pause();motion.currentTime=0;}
+           const visible=e=>Number(getComputedStyle(e).opacity);
+           const beforeTop=[visible(title),visible(seal)];
+           for(const motion of animations)motion.finish();
+           const shots=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[4].shots;
+           return {same:reveal.getAttribute('transform')===before&&sameCard(reveal)===base,
+             endingBadge:titles[4],shownEarly,beforeTop,settled:[visible(title),visible(seal)],staticCard:reveal.querySelector('.award-card').getAnimations().length===0,
+             introFits:introLength<1000*(shots[5].start-shots[4].start),
+             revealFits:revealLength<1000*(shots[6].start-shots[5].start)};
+         }finally{test.remove();}
+       });
+       assert.deepEqual(award,{same:true,endingBadge:"冒險結局",shownEarly:false,beforeTop:[0,0],settled:[1,1],staticCard:true,introFits:true,revealFits:true});
+
 
      }
      for(const chapter of data.chapters){
