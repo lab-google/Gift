@@ -331,6 +331,27 @@ async function test(browser,options,label){
        assert.equal(trip.from,trip.waiting,'elevator cannot teleport across an audio cut');
        assert.equal(trip.to,0);assert.equal(trip.top,1);
        assert(trip.length<=trip.shot-500,'arrival must be visible before the next audio cut');
+       const tribute=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           return [['recap','point'],['party','thumb'],['award','book'],['award','cheer'],['party','heart']].map(([scene,pose])=>{
+             host.innerHTML=draw(scene,pose,true,4);
+             const svg=host.querySelector('svg'),room=svg.querySelector('[data-celebration-room]');
+             const stage=svg.querySelector('[data-tribute-stage]'),lamp=stage?.querySelector('[data-tribute-light]');
+             const motion=lamp?.getAnimations()[0];
+             if(motion){motion.pause();motion.currentTime=0;}
+             const start=lamp?+getComputedStyle(lamp).opacity:null;
+             if(motion)motion.currentTime=1200;
+             return {room:room.innerHTML,stage:stage?.innerHTML??null,actor:svg.lastElementChild.getAttribute('transform'),
+               title:svg.querySelector('.award-title')?.textContent??null,start,end:lamp?+getComputedStyle(lamp).opacity:null};
+           });
+         }finally{host.remove();}
+       });
+       assert(tribute.every(x=>x.room===tribute[0].room&&x.actor===tribute[0].actor),'recap and award use the same room and character anchor');
+       assert.equal(tribute[0].stage,null);
+       assert(tribute.slice(1).every(x=>x.stage===tribute[1].stage&&x.end===.84),'all presentation shots keep the same stage and its settled light');
+       assert.deepEqual(tribute.map(x=>x.start),[null,.22,.84,.84,.84]);
+       assert.deepEqual(tribute.map(x=>x.title),[null,null,null,'聖誕小勇士',null]);
        const award=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{

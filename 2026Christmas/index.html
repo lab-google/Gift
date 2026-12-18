@@ -242,6 +242,10 @@
 @keyframes dispatch-arrive{from{opacity:0;transform:translateY(16px) scale(.93)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dispatch-card{animation:none}}
 
+.tribute-arrive [data-tribute-light]{animation:tribute-focus 1.2s cubic-bezier(.22,.68,.34,1) both}
+@keyframes tribute-focus{from{opacity:.22}to{opacity:.84}}
+@media(prefers-reduced-motion:reduce){.tribute-arrive [data-tribute-light]{animation:none}}
+
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -553,6 +557,17 @@ function frostDoor(scene,pose){
  const plate='<g transform="translate(10 116)"><g class="magic-door-plate"><rect x="4" y="5" width="366" height="121" rx="18" fill="#241f36" opacity=".55"/><rect width="366" height="118" rx="17" fill="#213c52" stroke="url(#magicDoorTrim)" stroke-width="5"/><rect x="7" y="7" width="352" height="104" rx="13" fill="none" stroke="#9f8970" stroke-width="1"/>'+screws+groups+'</g></g>';
  return '<g data-frost-door class="'+(scene==="lock"&&pose==="point"?'magic-door-intro':'magic-door-hold')+'" transform="translate(490 58)">'+arch+plate+'</g>';
 }
+function rewardStageBackdrop(){
+ const backdrop='<defs><linearGradient id="reward-night" x2="0" y2="1"><stop stop-color="#163844"/><stop offset="1" stop-color="#415d61"/></linearGradient><linearGradient id="reward-arch" x2="0" y2="1"><stop stop-color="#283f4b"/><stop offset="1" stop-color="#527273"/></linearGradient><linearGradient id="reward-floor" x2="0" y2="1"><stop stop-color="#426162"/><stop offset="1" stop-color="#203b49"/></linearGradient><radialGradient id="reward-warm"><stop stop-color="#ffd188" stop-opacity=".44"/><stop offset="1" stop-color="#ffd188" stop-opacity="0"/></radialGradient></defs>'+
+ '<rect width="960" height="540" fill="url(#reward-night)"/><path d="M346 349V164Q354 22 624 22Q897 22 906 164V349Z" fill="#193542" stroke="#94795c" stroke-width="6"/><path d="M362 348V165Q367 39 624 39Q882 39 890 164V348Z" fill="url(#reward-arch)" stroke="#d0ab78" stroke-width="2.6"/>'+
+ '<path d="M381 342V168Q388 59 624 59Q861 59 871 168V342" fill="none" stroke="#cdb48a" stroke-opacity=".44" stroke-width="2"/><path d="M0 381Q198 371 373 383Q654 402 960 364V540H0Z" fill="url(#reward-floor)"/>'+
+ '<path d="M0 435Q381 397 960 434M0 470Q441 435 960 471M120 541l83-126m474 125-68-132m216 132-96-133" fill="none" stroke="#78918a" stroke-opacity=".34" stroke-width="2"/>'+
+ '<ellipse cx="623" cy="174" rx="284" ry="171" fill="url(#reward-warm)" opacity=".41"/><ellipse cx="173" cy="259" rx="213" ry="161" fill="url(#reward-warm)" opacity=".23"/>';
+ const garland='<path d="M365 137Q457 77 529 107Q622 136 719 105Q795 76 884 137" fill="none" stroke="#668d79" stroke-width="6" opacity=".85"/>'+
+ [[382,128],[430,107],[488,99],[549,111],[624,123],[697,111],[758,98],[823,108],[870,129]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle r="13" fill="url(#reward-warm)"/><circle r="'+(i%2?4:5)+'" fill="'+(i%2?"#dbb57a":"#ffe4a2")+'"/></g>').join("");
+ const sconces=[114,290,936].map((x,i)=>'<g transform="translate('+x+' '+(i===1?86:116)+')"><circle r="54" fill="url(#reward-warm)"/><path d="M0-29v14m-16 2h32m-13 0 9 25h-24l9-25m-11 25h28" stroke="#956f57" stroke-width="3" fill="#f3c884" stroke-linecap="round"/><path d="M0-11v22" stroke="#ffe8a2" stroke-width="2"/></g>').join("");
+ return '<g data-celebration-room>'+backdrop+garland+sconces+'</g>';
+}
 function rewardHall(scene){
  const beat=scene==="threeGifts"?"gifts":scene==="recap"?"recap":"arrival";
  const spots=[['door',454,239,"#d64e46"],['ears',624,219,"#73ad85"],['web',794,239,"#729aca"]];
@@ -562,21 +577,23 @@ function rewardHall(scene){
   web:'<path d="M-43 18Q-42-10-23-24Q0-42 24-24Q43-8 43 18M-40 18Q0 40 40 18M-33 3Q0 24 33 3M-23-11Q0 9 23-11M-14-24Q0-8 14-24M0-30v54M-21-22l-5 41m47-41 6 42M-38-4l16 32m60-32-16 32" fill="none" stroke="#ebc9a0" stroke-width="2.4"/>'
  };
  const plinth='<ellipse cx="0" cy="104" rx="65" ry="13" fill="#0e2633" opacity=".45"/><path d="M-58 64H58L48 103H-48Z" fill="#294d55" stroke="#805f4d" stroke-width="2.5"/><path d="M-49 95Q0 109 49 95" fill="none" stroke="#be9664" stroke-width="2"/><ellipse cy="63" rx="59" ry="16" fill="#607d77" stroke="#ddbd83" stroke-width="2.8"/><ellipse cy="62" rx="49" ry="10" fill="#aec1a7" opacity=".4"/><path d="M-14 91H14" fill="none" stroke="#dcb381" stroke-width="2.5" stroke-linecap="round"/>';
- const backdrop='<defs><linearGradient id="reward-night" x2="0" y2="1"><stop stop-color="#163844"/><stop offset="1" stop-color="#415d61"/></linearGradient><linearGradient id="reward-arch" x2="0" y2="1"><stop stop-color="#283f4b"/><stop offset="1" stop-color="#527273"/></linearGradient><linearGradient id="reward-floor" x2="0" y2="1"><stop stop-color="#426162"/><stop offset="1" stop-color="#203b49"/></linearGradient><radialGradient id="reward-warm"><stop stop-color="#ffd188" stop-opacity=".44"/><stop offset="1" stop-color="#ffd188" stop-opacity="0"/></radialGradient></defs>'+
- '<rect width="960" height="540" fill="url(#reward-night)"/><path d="M346 349V164Q354 22 624 22Q897 22 906 164V349Z" fill="#193542" stroke="#94795c" stroke-width="6"/><path d="M362 348V165Q367 39 624 39Q882 39 890 164V348Z" fill="url(#reward-arch)" stroke="#d0ab78" stroke-width="2.6"/>'+
- '<path d="M381 342V168Q388 59 624 59Q861 59 871 168V342" fill="none" stroke="#cdb48a" stroke-opacity=".44" stroke-width="2"/><path d="M0 381Q198 371 373 383Q654 402 960 364V540H0Z" fill="url(#reward-floor)"/>'+
- '<path d="M0 435Q381 397 960 434M0 470Q441 435 960 471M120 541l83-126m474 125-68-132m216 132-96-133" fill="none" stroke="#78918a" stroke-opacity=".34" stroke-width="2"/>'+
- '<ellipse cx="623" cy="174" rx="284" ry="171" fill="url(#reward-warm)" opacity=".41"/><ellipse cx="173" cy="259" rx="213" ry="161" fill="url(#reward-warm)" opacity=".23"/>';
- const garland='<path d="M365 137Q457 77 529 107Q622 136 719 105Q795 76 884 137" fill="none" stroke="#668d79" stroke-width="6" opacity=".85"/>'+
- [[382,128],[430,107],[488,99],[549,111],[624,123],[697,111],[758,98],[823,108],[870,129]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle r="13" fill="url(#reward-warm)"/><circle r="'+(i%2?4:5)+'" fill="'+(i%2?"#dbb57a":"#ffe4a2")+'"/></g>').join("");
- const sconces=[114,290,936].map((x,i)=>'<g transform="translate('+x+' '+(i===1?86:116)+')"><circle r="54" fill="url(#reward-warm)"/><path d="M0-29v14m-16 2h32m-13 0 9 25h-24l9-25m-11 25h28" stroke="#956f57" stroke-width="3" fill="#f3c884" stroke-linecap="round"/><path d="M0-11v22" stroke="#ffe8a2" stroke-width="2"/></g>').join("");
  const props=spots.map(([badge,x,y,color],i)=>{
   const parcel=gift(-55,-53,110,color),step=i*.13;
   const present=beat==="arrival"?'':'<g class="'+(beat==="gifts"?'reward-arrive':'reward-yield')+'" '+(beat==="gifts"?'data-reward-object="gift" ':'')+'style="--reward-delay:'+step+'s">'+parcel+'</g>';
   const memo=beat!=="recap"?'':'<g class="reward-memory" data-reward-object="'+badge+'" style="--reward-delay:'+step+'s"><ellipse cx="0" cy="5" rx="51" ry="49" fill="url(#reward-warm)" opacity=".73"/><path d="M0-47q38 1 47 26v48q-22 21-47 21-24 0-47-21v-48q10-25 47-26Z" fill="#31525a" stroke="#e7c696" stroke-width="2.6"/><path d="M-31 33Q0 45 31 33" stroke="#a8b4a1" stroke-width="1.7" fill="none"/>'+insignia[badge]+'</g>';
   return '<g data-reward-podium="'+badge+'" transform="translate('+x+' '+y+')">'+plinth+present+memo+'</g>';
  }).join("");
- return '<g data-reward-hall="'+beat+'">'+backdrop+garland+sconces+props+'</g>';
+ return '<g data-reward-hall="'+beat+'">'+rewardStageBackdrop()+props+'</g>';
+}
+// Keep the same room through the praise, presentation and thank-you.
+function tributeStage(arriving){
+ const thread='<path d="M404 156h41q51-72 177-72q111 0 179 71h43M405 288q66 58 217 58q149 0 220-58" fill="none" stroke="#dcb989" stroke-width="2.1" opacity=".45"/>'+
+  '<path d="M424 160q77-62 198-61q113 0 196 62M463 309q61 23 159 24q92 0 170-26" fill="none" stroke="#ead09d" stroke-width="1.2" stroke-dasharray="2 9" opacity=".54"/>';
+ const holly=(x,y,flip)=>'<g transform="translate('+x+' '+y+') scale('+flip+' 1)"><path d="M0 22Q8 1 49-19M8 14Q8-15 33-18Q37 5 13 13Q36 11 47 21Q26 27 8 14M27-3Q28-23 49-23Q49-10 27-3Z" fill="#74917a" stroke="#b3b79a" stroke-width="1.6"/>'+
+  '<path d="M12 16Q22 6 44-13" stroke="#bcc4a2" stroke-width="1.7" stroke-linecap="round"/><g fill="#c26c5c"><circle cx="17" cy="12" r="4"/><circle cx="22" cy="14" r="3.5"/><circle cx="17" cy="19" r="3"/></g></g>';
+ const stageLine='<ellipse cx="624" cy="359" rx="204" ry="23" fill="#112d3a" opacity=".35"/><path d="M421 357Q619 336 824 357Q648 385 421 357Z" fill="#6f8273" stroke="#b99f73" stroke-width="2" opacity=".78"/><path d="M452 358Q629 344 794 358" fill="none" stroke="#dec291" stroke-width="1.8" opacity=".51"/>';
+ const lighting='<g data-tribute-light opacity=".84"><ellipse cx="625" cy="208" rx="241" ry="156" fill="url(#reward-warm)"/><ellipse cx="625" cy="353" rx="172" ry="47" fill="url(#reward-warm)"/><path d="M627 118l2.8 8.5 8.8 2.4-8.8 2.7-2.8 8.3-2.6-8.3-8.9-2.7 8.9-2.4Z" fill="#eed1a0" opacity=".85"/></g>';
+ return rewardStageBackdrop()+'<g data-tribute-stage class="'+(arriving?'tribute-arrive':'')+'" aria-hidden="true">'+lighting+thread+stageLine+holly(403,309,1)+holly(845,309,-1)+'</g>';
 }
 function rabbitGrove(){
  const branch=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><path d="M0 0q5-59 40-94M3-28q30-2 55-32m-52 23q-17-11-19-33M21-59q5-25 18-33" fill="none" stroke="#67897b" stroke-width="3" stroke-linecap="round"/><path d="M37-91q20-16 32-17-2 21-32 17m8 37q10-21 35-15-7 16-35 15M-8-65q-18-12-21-31 21 4 21 31m11 47q-23-4-33-19 21-7 33 19Z" fill="#608b76" stroke="#819887" stroke-width="1.4"/></g>';
@@ -639,7 +656,7 @@ function snowTrail(){
  '<path d="'+toes+'" fill="#f5f2d9" transform="translate(0 2.5)"/><path d="'+toes+'" fill="#547782"/><path d="M-3-10Q-7-10-9-3M5-10q4 1 5 7" fill="none" stroke="#355461" stroke-width="2" stroke-linecap="round"/><path d="M-10 14l-3 2m21-2 2 2" fill="none" stroke="#7e9e9f" stroke-width="2.5" stroke-linecap="round"/></g></g>').join('');
  return '<g data-reindeer-trail>'+terrain+track+'</g>';
 }
-function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears";let b=inReward?rewardHall(scene):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():scene==="lift"||scene==="up"?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward?158:groveScene?171:220,scale=1.12;
+function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():scene==="lift"||scene==="up"?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
 if(scene==="night"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(scene==="tracks")b+=snowTrail();
@@ -656,7 +673,7 @@ if(scene==="web"||scene==="webKids"){
  if(scene==="webKids")b+=parkClimb();
 }
 if(scene==="map")b+=clueActor(459,70,'map',landmarkSketch());
-if(!inReward&&(scene==="party"||scene==="award")){b+=Array.from({length:35},(_,i)=>'<rect class="spark" x="'+(i*97%960)+'" y="'+(i*59%350)+'" width="7" height="15" rx="2" fill="'+['#e6be67','#df7873','#8fc8a1'][i%3]+'" transform="rotate('+i*13+' '+(i*97%960)+' '+(i*59%350)+')"/>').join("");if(scene==="award")b+=awardScene(pose==="cheer")}
+if(scene==="award")b+=awardScene(pose==="cheer");
 if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
 function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}
