@@ -237,6 +237,11 @@
 .snow-print{animation:snow-press .38s var(--step-delay) cubic-bezier(.18,.62,.28,1) both}
 @keyframes snow-press{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.snow-print{animation:none}}
+.dispatch-card{transform-box:fill-box;transform-origin:center bottom;animation:dispatch-arrive .62s var(--dispatch-delay) cubic-bezier(.21,.72,.29,1) both}
+.dispatch-time{font-variant-numeric:tabular-nums}
+@keyframes dispatch-arrive{from{opacity:0;transform:translateY(16px) scale(.93)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dispatch-card{animation:none}}
+
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -607,6 +612,20 @@ function rabbitHollow(mode){
  '<g fill="#ebca8d"><circle cx="499" cy="342" r="3"/><circle cx="508" cy="346" r="2"/><circle cx="763" cy="332" r="3"/><circle cx="754" cy="335" r="2"/><circle cx="817" cy="351" r="2.8"/></g></g>';
  return '<g data-rabbit-hollow="'+mode+'" class="'+(preview?'':hop?'rabbit-leap':'rabbit-listen')+'">'+(preview?'':clueActor(580,235,'rabbit',ears))+hedge+'</g>';
 }
+function dispatchScene(){
+ const rack='<defs><linearGradient id="dispatch-card" x2=".22" y2="1"><stop stop-color="#344f59"/><stop offset="1" stop-color="#1b3543"/></linearGradient><radialGradient id="dispatch-light"><stop stop-color="#efcf8b" stop-opacity=".36"/><stop offset="1" stop-color="#efcf8b" stop-opacity="0"/></radialGradient></defs><ellipse cx="633" cy="227" rx="328" ry="181" fill="url(#dispatch-light)"/>'+
+ '<path d="M347 94Q616 59 905 94M343 346H915" stroke="#b19768" stroke-width="3" fill="none" opacity=".64"/><path d="M334 342H922l-10 11H344Z" fill="#304753" stroke="#8c8370" stroke-width="2"/>';
+ const cards=times.slice(1,4).map((time,i)=>{
+   const [period,clock]=time.split(' '),x=358+i*183,edge=colors[i];
+   return '<g transform="translate('+x+' 106)"><g class="dispatch-card" data-dispatch-slot="'+(i+1)+'" style="--dispatch-delay:'+i*.23+'s">'+
+    '<rect x="3" y="8" width="164" height="221" rx="18" fill="#102433" opacity=".45"/><rect width="163" height="224" rx="17" fill="url(#dispatch-card)" stroke="'+edge+'" stroke-width="2.6"/><path d="M10 42V19Q10 10 20 10H42M121 10h22q10 0 10 10v22M10 190v14q0 10 10 10h22m79 0h22q10 0 10-10v-14" fill="none" stroke="'+edge+'" stroke-width="1.5" opacity=".66"/>'+
+    '<path d="M11 119H152" fill="none" stroke="'+edge+'" stroke-width="1.8" stroke-dasharray="3 4" opacity=".60"/>'+
+    envelope(18,17,127,edge,'closed',String(i+1))+
+    '<rect x="13" y="133" width="137" height="71" rx="11" fill="#102b3a" stroke="'+edge+'" stroke-width="1.6"/><text x="81.5" y="157" font-size="22" fill="'+edge+'" text-anchor="middle">'+period+'</text><text data-dispatch-time class="dispatch-time" x="81.5" y="193" font-size="39" font-weight="800" text-anchor="middle" fill="#fff0c9">'+clock+'</text>'+
+    '</g></g>';
+ }).join('');
+ return '<g data-dispatch>'+rack+cards+'</g>';
+}
 function snowTrail(){
  // ViewBox coordinates follow the top face of the drift. Alternate the hooves
  // and narrow their stride/scale around the bend, rather than twinkling in the sky.
@@ -624,7 +643,7 @@ function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();
 if(scene==="house")b+=rabbitHome();
 if(scene==="night"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(scene==="tracks")b+=snowTrail();
-if(scene==="three")b+=colors.map((c,i)=>envelope(385+i*171,175+i%2*42,150,c,"closed",String(i+1))).join("")+times.slice(1,4).map((t,i)=>'<text x="'+(460+i*171)+'" y="335" text-anchor="middle" fill="#fff2c4" font-size="22">'+t+'</text>').join("");
+if(scene==="three")b+=dispatchScene();
 if(scene.startsWith("letter")){let mode=scene==="letterFly"?"fly":scene==="letterOpen"?"open":scene==="letterPaper"?"paper":"closed";if(mode==="paper")b+='<circle cx="615" cy="210" r="160" fill="url(#glow)"/>';b+=envelope(450,165,330,colors[part-1],mode,String(part))}
 if(scene==="cloud")b+=skyGiftScene(pose==="shock");
 if(scene==="stairs")b+=stairScene(talking);

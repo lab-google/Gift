@@ -46,6 +46,21 @@ async function test(browser,options,label){
        assert.equal(trail.count,7);assert(trail.near>trail.far*1.55,'hoofprints recede along the snow');
        assert(trail.early[0]>.99&&trail.early[1]>0&&trail.early[5]===0,'hoofprints appear in walking order');
        assert(trail.settled.every(x=>x===1),'all hoofprints stay readable after the reveal');
+       const dispatch=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           host.innerHTML=draw('three','book',true,0);
+           const cards=[...host.querySelectorAll('[data-dispatch-slot]')],motions=cards.map(x=>x.getAnimations()[0]);
+           const at=t=>{motions.forEach(a=>{a.pause();a.currentTime=t;});return cards.map(el=>+getComputedStyle(el).opacity);};
+           const art=cards.map(e=>[e.querySelectorAll('.mail-closed').length,[...e.querySelectorAll('text')].slice(-2).map(x=>x.textContent).join(' ')]);
+           const delays=motions.map(a=>a.effect.getTiming().delay);
+           return {art,early:at(310),settled:at(1200),delays,expected:times.slice(1,4)};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(dispatch.art,dispatch.expected.map(t=>[1,t]));
+       assert.deepEqual(dispatch.delays,[0,230,460]);
+       assert(dispatch.early[0]>dispatch.early[1]&&dispatch.early[1]>0&&dispatch.early[2]===0);
+       assert.deepEqual(dispatch.settled,[1,1,1]);
        const sleighMotion=await page.evaluate(()=>{
          const test=document.createElement('div');
          const c=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[0];
