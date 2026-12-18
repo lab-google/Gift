@@ -208,7 +208,7 @@ async function test(browser,options,label){
          const test=document.createElement('div');
          test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{
-           return [['ears',2],['webKids',3],['map',3]].map(([scene,part])=>{
+           return [['ears',2],['map',3]].map(([scene,part])=>{
              test.innerHTML=draw(scene,'idle',false,part);
              return [...test.querySelectorAll('[data-clue]')].map(e=>{
                const read=()=>{const m=e.ownerSVGElement.getCTM().inverse().multiply(e.getCTM());return [Math.round(m.e),Math.round(m.f)];};
@@ -224,10 +224,38 @@ async function test(browser,options,label){
        });
        assert.deepEqual(cluePositions,[
          [[[580,235],[580,235],true]],
-         [[[500,235],[500,235],true],[[600,270],[600,270],true],[[700,235],[700,235],true]],
          // Raised intentionally so the larger map stays clear of two caption lines.
          [[[459,70],[459,70],true]]
        ]);
+       const climbers=await page.evaluate(()=>{
+         const host=document.createElement('div');
+         host.innerHTML=draw('webKids','cheer',true,3);
+         const c=JSON.parse(document.getElementById('santa-voice-manifest').textContent).chapters[3];
+         const index=data[3].findIndex(shot=>shot[2]==='webKids'),start=c.shots[index].start;
+         const frame=bindFlightFrame(host,c,3,index),nodes=[...host.querySelectorAll('[data-climber]')];
+         const read=time=>{
+           frame(start+time);
+           return nodes.map((n,i)=>{
+             const pose=parkClimbPose(parkClimbers[i],time),contacts=[...n.querySelectorAll('[data-climb-contact]')];
+             return [n.querySelector('[data-climber-body]').getAttribute('transform'),contacts.every((el,j)=>{
+               const [x,y]=pose.ends[j].map(v=>v.toFixed(2));
+               const strand=parkClimbers[i].level+(j<2?0:3);
+               const visible=[...host.querySelectorAll('.park-landmark path[stroke="#a33e48"]')][strand];
+               const coords=el.getAttribute('transform');
+               // Sample the actual painted strand, not a separate copy of its control points.
+               const length=visible.getTotalLength();
+               let closest=Infinity;
+               for(let t=0;t<=250;t++){const p=visible.getPointAtLength(length*t/250);closest=Math.min(closest,Math.hypot(p.x-x,p.y-y));}
+               return coords==='translate('+x+' '+y+')'&&closest<1.35;
+             })];
+           });
+         };
+         const a=read(0),b=read(.48),hold=read(.48);
+         return {sameFrame:host.querySelector('[data-park-climbers]').getAttribute('transform')===host.querySelector('[data-park-frame]').getAttribute('transform'),a,b,hold};
+       });
+       assert.equal(climbers.a.length,3);assert(climbers.sameFrame);
+       assert(climbers.a.every((x,i)=>x[1]&&climbers.b[i][1]&&x[0]!==climbers.b[i][0]),'each climber changes weight without losing the actual rope');
+       assert.deepEqual(climbers.hold,climbers.b,'paused story time holds all contacts');
        const trip=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{

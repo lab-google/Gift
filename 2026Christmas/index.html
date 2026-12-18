@@ -22,9 +22,8 @@
 }
 
 /* Scene coordinates stay on the outer SVG group; CSS moves only its local actor. */
-.clue-rabbit,.clue-children,.clue-map{transform-box:fill-box;transform-origin:center bottom}
+.clue-rabbit,.clue-map{transform-box:fill-box;transform-origin:center bottom}
 .clue-rabbit{animation:clue-listen 2.3s ease-in-out infinite}
-.clue-children{animation:clue-hop 2.4s ease-in-out infinite;animation-delay:var(--clue-delay,0s)}
 .clue-map{animation:clue-map-open .8s cubic-bezier(.2,.75,.25,1) both}
 .clue-map-route{stroke-dasharray:1;animation:clue-route 1.25s .55s ease-out both}
 .map-landmark-highlight{animation:map-ink 1s 1.16s ease-out both}
@@ -33,11 +32,10 @@
 @keyframes map-ink{from{opacity:.14}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.map-landmark-highlight{animation:none}}
 @keyframes clue-listen{0%,100%{transform:none}42%{transform:translateY(-12px) rotate(-4deg)}64%{transform:translateY(-5px) rotate(2deg)}}
-@keyframes clue-hop{0%,55%,100%{transform:none}24%{transform:translateY(-12px) rotate(-5deg)}40%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes clue-map-open{from{opacity:0;transform:translateY(17px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes clue-route{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){
- .clue-rabbit,.clue-children,.clue-map,.clue-map-route{animation:none}
+ .clue-rabbit,.clue-map,.clue-map-route{animation:none}
  .clue-map-route{stroke-dashoffset:0}
 }
 
@@ -262,11 +260,70 @@ function envelope(x,y,w,c="#e6bf67",mode="closed",num=""){
 }
 function tree(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M-14 0Q-9 -100 -5 -180H9Q11 -70 18 0Z" fill="#503b37"/><g fill="#315b52"><ellipse cx="-38" cy="-142" rx="70" ry="56"/><ellipse cx="43" cy="-155" rx="77" ry="60"/><ellipse cx="0" cy="-205" rx="78" ry="56"/></g><g fill="#487968" opacity=".7"><ellipse cx="-43" cy="-174" rx="47" ry="34"/><ellipse cx="30" cy="-204" rx="48" ry="35"/></g></g>'}
 function parkLandscape(){return '<defs><linearGradient id="parkDaySky" x2="0" y2="1"><stop stop-color="#cfe5d3"/><stop offset="1" stop-color="#a7c9b4"/></linearGradient></defs><rect width="960" height="540" fill="url(#parkDaySky)"/><path d="M0 345Q320 290 960 330V540H0Z" fill="#ad8260"/>'+[[-5,355,1.5],[115,330,1.2],[230,305,1],[350,305,1],[520,310,1.2],[660,310,1.15],[850,345,1.4],[970,365,1.4]].map(a=>tree(...a)).join("")+'<path d="M0 395Q460 338 960 390V540H0Z" fill="#c8a275"/>'+Array.from({length:130},(_,i)=>'<path d="M'+(i*73%960)+' '+(390+i*37%150)+'l8 3" stroke="'+(i%2?'#a97d58':'#e4be8c')+'" stroke-width="2"/>').join("")}
-function parkLandmark(){let lines="";for(let i=0;i<7;i++){let y=160+i*23;lines+='<path d="M'+(250-i*9)+' '+y+' Q480 '+(y+110)+' '+(710+i*8)+' '+(y-10)+'" fill="none" stroke="#a33e48" stroke-width="4"/>'}for(let i=0;i<12;i++){let x=245+i*43;lines+='<path d="M'+x+' '+(158+Math.abs(i-5.5)*5)+' Q'+(x+15)+' 255 '+(x-9)+' 344" fill="none" stroke="#a64f50" stroke-width="3"/>'}return '<g stroke-linecap="round"><path d="M139 377Q182 146 391 110Q584 46 777 215L865 388" fill="none" stroke="#748a88" stroke-width="13"/><path d="M221 472Q236 205 402 112Q486 72 537 110Q748 78 852 467" fill="none" stroke="#647b7a" stroke-width="23"/><path d="M221 472Q236 205 402 112Q486 72 537 110Q748 78 852 467" fill="none" stroke="#a2b5af" stroke-width="13"/><path d="M398 113Q488 182 539 111" fill="none" stroke="#809a93" stroke-width="13"/>'+lines+'<g stroke="#e1c4a1" fill="none" stroke-width="7"><path d="M174 272Q435 426 788 268M249 265Q487 432 823 296M250 350Q480 484 827 350M350 178Q420 398 543 423M698 175Q632 400 543 423"/></g><path d="M245 353Q480 465 823 350" fill="none" stroke="#846650" stroke-width="20"/><path d="M245 353Q480 465 823 350" fill="none" stroke="#e2c3a0" stroke-width="14" stroke-dasharray="5 4"/><path d="M291 218Q505 388 725 280" fill="none" stroke="#c2a17c" stroke-width="15" stroke-dasharray="5 3"/></g>'}
+const parkStoryFrame='translate(290 42) scale(.67)';
+function parkRope(i){const y=160+i*23;return [[250-i*9,y],[480,y+110],[710+i*8,y-10]];}
+function parkLandmark(){let lines="";for(let i=0;i<7;i++){const [a,b,c]=parkRope(i).map(p=>p.join(' '));lines+='<path d="M'+a+' Q'+b+' '+c+'" fill="none" stroke="#a33e48" stroke-width="4"/>'}for(let i=0;i<12;i++){let x=245+i*43;lines+='<path d="M'+x+' '+(158+Math.abs(i-5.5)*5)+' Q'+(x+15)+' 255 '+(x-9)+' 344" fill="none" stroke="#a64f50" stroke-width="3"/>'}return '<g stroke-linecap="round"><path d="M139 377Q182 146 391 110Q584 46 777 215L865 388" fill="none" stroke="#748a88" stroke-width="13"/><path d="M221 472Q236 205 402 112Q486 72 537 110Q748 78 852 467" fill="none" stroke="#647b7a" stroke-width="23"/><path d="M221 472Q236 205 402 112Q486 72 537 110Q748 78 852 467" fill="none" stroke="#a2b5af" stroke-width="13"/><path d="M398 113Q488 182 539 111" fill="none" stroke="#809a93" stroke-width="13"/>'+lines+'<g stroke="#e1c4a1" fill="none" stroke-width="7"><path d="M174 272Q435 426 788 268M249 265Q487 432 823 296M250 350Q480 484 827 350M350 178Q420 398 543 423M698 175Q632 400 543 423"/></g><path d="M245 353Q480 465 823 350" fill="none" stroke="#846650" stroke-width="20"/><path d="M245 353Q480 465 823 350" fill="none" stroke="#e2c3a0" stroke-width="14" stroke-dasharray="5 4"/><path d="M291 218Q505 388 725 280" fill="none" stroke="#c2a17c" stroke-width="15" stroke-dasharray="5 3"/></g>'}
 function parkLandmarkFrame(reference,entrance=false){
- const place=reference?'translate(98 -47) scale(.81)':'translate(290 42) scale(.67)';
+ const place=reference?'translate(98 -47) scale(.81)':parkStoryFrame;
  const shadow='<path d="M175 475Q445 498 883 472Q785 510 493 511Q239 510 175 475Z" fill="#705944" opacity=".26"/>';
  return '<g data-park-frame="'+(reference?'reference':'story')+'" class="'+(entrance?'park-entrance':'')+'" transform="'+place+'"><g class="park-landmark">'+shadow+parkLandmark()+'</g></g>';
+}
+// Climbers share the web's coordinate frame and each grip is on a drawn rope.
+const parkClimbers=[
+ {t:.27,level:2,phase:0,coat:'#ab4c59',trim:'#f1ae8d',cap:'#654f65',skin:'#e6b18b'},
+ {t:.52,level:0,phase:1.65,coat:'#ca8541',trim:'#f5d391',cap:'#445c5c',skin:'#d79a77'},
+ {t:.77,level:1,phase:3.0,coat:'#456f8b',trim:'#a9cddd',cap:'#8a5071',skin:'#e9b48f'}
+];
+function parkRopePoint(i,t){
+ const [a,b,c]=parkRope(i),u=1-t;
+ return a.map((v,axis)=>u*u*v+2*u*t*b[axis]+t*t*c[axis]);
+}
+function parkClimbPose(climber,time){
+ const {t,level,phase}=climber,p=time===null?0:time*2.9+phase;
+ const shift=time===null?0:.020*Math.sin(p),bob=time===null?0:6*Math.cos(p);
+ const point=(rung,offset)=>parkRopePoint(rung,t+offset+shift);
+ const hands=[point(level,-.053),point(level,.047)],boots=[point(level+3,-.039),point(level+3,.035)];
+ const x=(hands[0][0]+hands[1][0])/2,y=(hands[0][1]+hands[1][1])/2+26+bob;
+ const joints=[[x-12,y-3],[x+12,y-3],[x-8,y+21],[x+8,y+21]];
+ const ends=[...hands,...boots];
+ const limbs=ends.map((end,i)=>{
+   const [sx,sy]=joints[i],elbow=(i%2===0?-1:1)*(i<2?7:11);
+   return 'M'+[sx,sy].map(v=>v.toFixed(2)).join(' ')+' Q'+[(sx+end[0])/2+elbow,(sy+end[1])/2+3].map(v=>v.toFixed(2)).join(' ')+' '+end.map(v=>v.toFixed(2)).join(' ');
+ });
+ return {body:'translate('+x.toFixed(2)+' '+y.toFixed(2)+')',limbs,ends};
+}
+function parkClimb(){
+ const art=parkClimbers.map((kid,i)=>{
+   const {body,limbs,ends}=parkClimbPose(kid,null);
+   const limbsSvg=limbs.map((d,n)=>'<g data-climb-limb fill="none" stroke-linecap="round"><path d="'+d+'" stroke="#364854" stroke-width="10"/><path d="'+d+'" stroke="'+(n<2?kid.coat:'#53677e')+'" stroke-width="6"/></g>').join('');
+   const contacts=ends.map(([x,y],n)=>'<g data-climb-contact transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+')">'+
+    (n<2?'<circle r="5.3" fill="'+kid.skin+'" stroke="#795a58" stroke-width="1.6"/>':'<ellipse rx="7" ry="4.8" fill="#34495b" stroke="#d2bca8" stroke-width="1.5"/>')+'</g>').join('');
+   const bodySvg='<g data-climber-body transform="'+body+'"><path d="M-15-4Q-13-12 0-10Q13-12 15-4L13 19Q1 26-13 19Z" fill="'+kid.coat+'" stroke="#354651" stroke-width="2.4"/><path d="M-11 13Q-1 17 11 13M-4-2V17" fill="none" stroke="'+kid.trim+'" stroke-width="2.2" stroke-linecap="round"/>'+
+   '<circle cy="-16" r="11.2" fill="'+kid.skin+'" stroke="#6f5350" stroke-width="2"/><path d="M-12-18Q-13-34 4-31Q14-29 13-17Q2-14-12-18Z" fill="'+kid.cap+'" stroke="#344655" stroke-width="2.2"/><path d="M-12-19Q-1-16 13-19" fill="none" stroke="'+kid.trim+'" stroke-width="2.8" stroke-linecap="round"/><circle cx="-4" cy="-15" r="1.2" fill="#554342"/><circle cx="3" cy="-15" r="1.2" fill="#554342"/><path d="M-4-10Q0-7 4-10" fill="none" stroke="#9d604e" stroke-width="1.4" stroke-linecap="round"/></g>';
+   return '<g data-clue="children" data-climber="'+i+'">'+limbsSvg+bodySvg+contacts+'</g>';
+ }).join('');
+ return '<g data-park-climbers transform="'+parkStoryFrame+'">'+art+'</g>';
+}
+function bindParkClimb(visual,chapter,index){
+ const nodes=[...visual.querySelectorAll('[data-climber]')];
+ if(!nodes.length)return null;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),start=chapter.shots[index].start;
+ const actors=nodes.map(node=>({
+  body:node.querySelector('[data-climber-body]'),
+  limbs:[...node.querySelectorAll('[data-climb-limb]')].map(el=>[...el.children]),
+  grips:[...node.querySelectorAll('[data-climb-contact]')]
+ }));
+ let last;
+ return time=>{
+   const phase=reduced.matches?null:Math.max(0,time-start);
+   if(phase===last)return;last=phase;
+   actors.forEach(({body,limbs,grips},i)=>{
+     const pose=parkClimbPose(parkClimbers[i],phase);
+     body.setAttribute('transform',pose.body);
+     limbs.forEach((shape,n)=>shape.forEach(el=>el.setAttribute('d',pose.limbs[n])));
+     grips.forEach((el,n)=>el.setAttribute('transform','translate('+pose.ends[n].map(v=>v.toFixed(2)).join(' ')+')'));
+   });
+ };
 }
 function parkReference(){return svg(parkLandscape()+parkLandmarkFrame(true));}
 
@@ -378,7 +435,7 @@ function flightScene(scene,pose,talking){
 // Use the recorded track as the sole clock, including after seeking, waiting or pause.
 function bindFlightFrame(visual,chapter,part,index){
  const rig=visual.querySelector('[data-flight-rig]');
- if(!rig)return null;
+ if(!rig)return bindParkClimb(visual,chapter,index);
  const cloud=visual.querySelector('[data-flight-layer="clouds"]'),far=visual.querySelector('[data-flight-layer="far"]'),near=visual.querySelector('[data-flight-layer="near"]');
  const gust=visual.querySelector('[data-flight-gust]'),veil=visual.querySelector('[data-flight-veil]'),pendant=visual.querySelector('[data-flight-pendant]'),light=visual.querySelector('[data-flight-lantern]');
  const gifts=[...visual.querySelectorAll('[data-flight-gift]')];
@@ -540,7 +597,7 @@ if(scene==="ears")b+=rabbitHollow(pose==="cheer");
 if(scene==="castle")b+=castleScene(pose);
 if(scene==="web"||scene==="webKids"){
  b+=parkLandmarkFrame(false,scene==="web"&&pose==="shock");
- if(scene==="webKids")b+=[0,1,2].map(i=>clueActor(500+i*100,235+i%2*35,'children','<g stroke="#332d2d" stroke-width="7" stroke-linecap="round"><circle cy="-12" r="11" fill="#eac29c" stroke="none"/><path d="M0 3V34M0 12L-18 -5M0 12L18 -5M0 34L-15 52M0 34L15 50" stroke="'+["#d65c54","#e3b548","#6e9dcc"][i]+'"/></g>',-.26*i)).join("");
+ if(scene==="webKids")b+=parkClimb();
 }
 if(scene==="map")b+=clueActor(459,70,'map',landmarkSketch());
 if(!inReward&&(scene==="party"||scene==="award")){b+=Array.from({length:35},(_,i)=>'<rect class="spark" x="'+(i*97%960)+'" y="'+(i*59%350)+'" width="7" height="15" rx="2" fill="'+['#e6be67','#df7873','#8fc8a1'][i%3]+'" transform="rotate('+i*13+' '+(i*97%960)+' '+(i*59%350)+')"/>').join("");if(scene==="award")b+=awardScene(pose==="cheer")}
