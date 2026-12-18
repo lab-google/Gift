@@ -121,6 +121,23 @@ async function test(browser,options,label){
        assert.deepEqual(jumpingRabbit.points[0],[0,0]);assert.deepEqual(jumpingRabbit.points[3],[88,0]);
        assert(jumpingRabbit.points[1][1]<-35&&jumpingRabbit.points[2][1]<-24&&jumpingRabbit.points[2][0]>jumpingRabbit.points[1][0]+25);
        assert.equal(jumpingRabbit.motion,5);assert(jumpingRabbit.duration<1800);
+       const finalPicture=await page.evaluate(()=>{
+         // Check the actual final-picture function without shortening or re-recording audio.
+         const stage=document.createElement('div');stage.className="stage";stage.style.cssText="position:fixed;width:320px;visibility:hidden";
+         stage.innerHTML='<div id="visual"><svg><g data-flight-rig><g class="blink"></g></g></svg></div><div class="subtitle">farewell caption</div>';
+         const original=stage.querySelector('[data-flight-rig]'),panel=document.createElement('div');panel.className="end";document.body.append(stage,panel);
+         try{
+           closeFarewell(stage,panel);
+           const btn=panel.querySelector('button'),title=panel.querySelector('h2');
+           const card=panel.firstElementChild,anim=card.getAnimations()[0];
+           const ornament=getComputedStyle(panel,'::after');
+           return {same:stage.querySelector('[data-flight-rig]')===original,inside:panel.parentElement===stage,
+             screenTitle:title.textContent,back:btn.textContent,caption:stage.querySelector(".subtitle").getAttribute("aria-hidden"),
+             frozen:getComputedStyle(original.querySelector('.blink')).animationPlayState,
+             usable:typeof btn.onclick==='function',frame:ornament.animationName,cardDuration:anim.effect.getComputedTiming().endTime};
+         }finally{panel.remove();stage.remove();}
+       });
+       assert.deepEqual(finalPicture,{same:true,inside:true,screenTitle:"聖誕快樂！",back:"返回魔法信",caption:"true",frozen:"paused",usable:true,frame:"farewell-dusk",cardDuration:730});
        // Audio cuts redraw the SVG. The next shot must begin where the flap/letter just ended.
        const seams=await page.evaluate(()=>{
          const test=document.createElement('div');test.setAttribute('aria-hidden','true');
