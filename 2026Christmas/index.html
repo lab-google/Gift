@@ -286,7 +286,7 @@ function flightLandscape(forest){
  const clouds='<g data-flight-layer="clouds" transform="translate(0 0)">'+[[-70,152,1.5],[161,222,.86],[455,171,1.23],[754,212,1.3],[997,126,1.45],[1178,207,.9]].map(a=>cloud(...a)).join("")+'</g>';
  const forestCrown=forest?[[-87,400,1.75],[24,403,2.85],[144,416,1.58],[231,427,1.22],[390,415,1.27],[572,392,1.85],[726,413,1.18],[922,429,2.45],[1042,416,2.63],[1182,407,1.58]].map(([x,y,scale],i)=>pine(x,y,scale,i%3===0)).join(""):'';
  const roofs=forest?'':[[122,381],[164,398],[227,377],[267,396],[726,377],[763,396],[826,374],[871,389],[951,376],[981,391]].map(([x,y],i)=>'<g transform="translate('+x+' '+y+') scale('+(i%3===0?.93:.69)+')"><path d="M-14-4L0-19 15-6v25h-29Z" fill="#785461"/><path d="M-17-4L0-21 17-5" fill="none" stroke="#e0d5c7" stroke-width="3" stroke-linecap="round"/><rect x="-3" y="0" width="7" height="8" rx="1.5" fill="#ffd180"/></g>').join("");
- const near='<g data-flight-layer="near" transform="translate(0 0)">'+forestCrown+'<path d="M-150 423Q4 340 171 382Q307 428 458 387Q644 335 847 385Q993 435 1210 358V540H-150Z" fill="'+(forest?'#3c6163':'#8fabb2')+'"/>'+roofs+
+ const near='<g data-flight-layer="near" transform="translate(0 0)">'+forestCrown+'<path d="M-150 423Q4 340 171 382Q307 428 458 387Q644 335 847 385Q993 435 1210 358V540H-150Z" fill="'+(forest?'#3c6163':'#8fabb2')+'"/>'+roofs+(forest?forestClearing():'')+
  '<path d="M-150 460Q46 374 267 432Q460 480 628 431Q817 378 1003 439Q1116 467 1220 428V540H-150Z" fill="'+(forest?'#25484d':'#b8cdd0')+'"/>'+
  [-70,-8,17,95,322,372,496,564,638,891,958,1049,1117,1178].map((x,i)=>pine(x,445+(i*29%30),.55+(i*11%37)/48,i%3!==0)).join("")+
  '<path d="M-145 503Q57 462 247 496Q426 530 571 490Q817 446 1012 494T1230 508V540H-145Z" fill="'+(forest?'#24414c':'#678991')+'"/></g>';
@@ -297,14 +297,18 @@ function flightLandscape(forest){
  '<rect width="960" height="540" fill="url(#flightSky)"/><rect data-flight-veil width="960" height="540" fill="#463a5e" opacity="0"/><circle cx="765" cy="103" r="129" fill="url(#flightMoonHalo)"/><circle cx="765" cy="103" r="34" fill="#f4dda2"/><path d="M743 124q26 17 43-5m-29-29 9-3m10 19 7-4" fill="none" stroke="#bd9564" stroke-opacity=".43" stroke-width="2.5" stroke-linecap="round"/>'+
  Array.from({length:31},(_,i)=>'<circle cx="'+(24+i*119%912)+'" cy="'+(22+i*47%183)+'" r="'+(i%7===0?2.15:1)+'" fill="#fff2c2" opacity="'+(.34+i%5*.12)+'"/>').join("")+far+clouds+near+'</g>';
 }
-function sleighArt(scene){return `<!-- Gold curled runners and supporting brackets -->
+// Third-letter establishing shot; reuse the same rope structure as the ground-level reveal.
+function forestClearing(){
+ return '<g data-forest-clearing transform="translate(627 245)"><path d="M-186 188Q-111 155-52 129Q18 87 82 86Q155 77 207 93Q271 110 331 132L393 191H-186Z" fill="#4b6c64"/><path d="M-97 148Q-48 136-4 119Q44 93 106 91Q145 87 177 89Q207 94 238 104Q209 115 149 117Q82 116 52 127Q10 146-55 153Z" fill="#7e8e74"/><path d="M8 115Q60 94 114 93Q180 86 220 105Q184 113 124 113Q77 110 35 121Z" fill="#a9a786"/><path d="M35 115q42-15 95-14m33 7 19-1m-210 37 18-7m234-17 12 3" fill="none" stroke="#c2bd91" stroke-width="2" stroke-linecap="round"/><path d="M-54 134l8-13 4 7 7-15 8 15 5-7 9 14m246-22 8-14 5 8 7-13 10 18" fill="#395c55"/><g data-forest-landmark transform="translate(-38 -42) scale(.31)">'+parkLandmark()+'</g></g>';
+}
+function sleighArt(scene,pose,talking){return `<!-- Gold curled runners and supporting brackets -->
 <path d="M113 215Q107 248 70 256M172 220Q158 246 137 257M287 219Q299 249 324 257M338 211Q358 249 383 253" stroke="#492719" stroke-width="17" fill="none"/>
 <path d="M113 215Q107 248 70 256M172 220Q158 246 137 257M287 219Q299 249 324 257M338 211Q358 249 383 253" stroke="#e8a13b" stroke-width="9" fill="none"/>
 <path d="M55 237C33 210 14 237 37 254Q46 265 74 265H348Q393 265 399 235C408 202 369 198 367 225Q365 239 380 238" stroke="#492719" stroke-width="23" fill="none"/>
 <path d="M55 237C33 210 14 237 37 254Q46 265 74 265H348Q393 265 399 235C408 202 369 198 367 225Q365 239 380 238" stroke="#ffc34f" stroke-width="14" fill="none"/>
 <path d="M76 260H341" stroke="#ffe294" stroke-width="3.5"/>
 <!-- Gift sack and wrapped presents -->
-${scene==="lost"?"":`<path d="M92 91Q64 57 91 40Q117 28 134 46Q160 28 181 43Q203 62 174 89Q204 124 181 155L92 153Q66 124 92 91Z" fill="#f3d4a0"/><path d="M96 82Q138 90 173 79L176 89Q138 100 94 92Z" fill="#d74438"/><path d="M138 86Q108 64 108 84Q106 102 138 90Q166 65 174 83Q177 99 141 91L151 112L140 107L131 113Z" fill="#db453c"/><path d="M103 49Q111 65 120 67M167 47Q162 61 153 67" stroke="#bf8650" stroke-width="3" fill="none"/><rect x="176" y="105" width="93" height="65" rx="5" fill="#d84b3d"/><rect x="172" y="101" width="101" height="15" rx="4" fill="#e9674b"/><path d="M217 106V167" stroke="#f6cb61" stroke-width="13"/><rect x="189" y="65" width="72" height="39" rx="4" fill="#558b4e"/><path d="M225 65V102" stroke="#f7cd62" stroke-width="10"/><path d="M225 65Q193 64 202 49Q214 33 225 65Q235 35 248 48Q258 63 225 65Z" fill="#ffd05c"/>`}
+${scene==="forestFlight"?'<g data-forest-rider transform="translate(155 -46) scale(.94)">'+santa(pose,talking)+'</g>':scene==="lost"?"":`<path d="M92 91Q64 57 91 40Q117 28 134 46Q160 28 181 43Q203 62 174 89Q204 124 181 155L92 153Q66 124 92 91Z" fill="#f3d4a0"/><path d="M96 82Q138 90 173 79L176 89Q138 100 94 92Z" fill="#d74438"/><path d="M138 86Q108 64 108 84Q106 102 138 90Q166 65 174 83Q177 99 141 91L151 112L140 107L131 113Z" fill="#db453c"/><path d="M103 49Q111 65 120 67M167 47Q162 61 153 67" stroke="#bf8650" stroke-width="3" fill="none"/><rect x="176" y="105" width="93" height="65" rx="5" fill="#d84b3d"/><rect x="172" y="101" width="101" height="15" rx="4" fill="#e9674b"/><path d="M217 106V167" stroke="#f6cb61" stroke-width="13"/><rect x="189" y="65" width="72" height="39" rx="4" fill="#558b4e"/><path d="M225 65V102" stroke="#f7cd62" stroke-width="10"/><path d="M225 65Q193 64 202 49Q214 33 225 65Q235 35 248 48Q258 63 225 65Z" fill="#ffd05c"/>`}
 <!-- Rounded upholstered seat and curved body -->
 <path d="M76 117Q115 101 153 118Q185 139 204 158L308 156Q325 124 345 123Q364 122 370 140Q375 160 353 167L336 215Q304 236 164 235Q88 235 69 204Q48 167 52 137Z" fill="#b93b32"/>
 <path d="M166 143Q190 132 207 149Q226 133 245 148Q267 136 286 149Q308 139 323 156L321 181H184Z" fill="#9e3028"/>
@@ -351,12 +355,12 @@ function flightScene(scene,pose,talking){
  const endX=l.reindeer.x+68*l.reindeer.scale,endY=l.reindeer.y+148*l.reindeer.scale;
  const rope="M"+startX+" "+startY+" Q"+((startX+endX)/2)+" "+(Math.max(startY,endY)+22)+" "+endX+" "+endY;
  const wind=windy?'<g data-flight-gust opacity="0" fill="none" stroke="#e5f0ed" stroke-width="3.5" stroke-linecap="round"><path d="M3 205q105-36 177-21m325-22q123-33 211-15m85 37q79-11 151-2M8 414q158-44 284-20m412 20q102-24 240-8"/><path stroke-width="1.7" d="M39 219q97-27 186-19m340-46q70-16 145-11m-4 271q135-24 189-21"/></g>':'';
- const cart='<g stroke="#492719" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><g transform="'+flightTransform(l.sleigh)+'">'+sleighArt(scene)+'</g>'+
+ const cart='<g stroke="#492719" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><g transform="'+flightTransform(l.sleigh)+'">'+sleighArt(scene,pose,talking)+'</g>'+
  '<g transform="'+flightTransform(l.reindeer)+'">'+reindeerArt()+'</g>'+
  '<path d="'+rope+'" stroke="#492719" stroke-width="10" fill="none"/><path d="'+rope+'" stroke="#f7c658" stroke-width="5" fill="none"/><circle cx="'+endX+'" cy="'+endY+'" r="5" fill="#ffc849" stroke-width="2"/></g>';
  const gifts=scene==="lost"?l.gifts.map((g,i)=>'<g data-flight-gift="'+i+'" transform="translate('+g.x+' '+g.y+') rotate('+g.turn+')">'+gift(0,0,g.size,g.color)+'</g>').join(""):'';
  return flightLandscape(scene==="forestFlight")+wind+'<g data-flight-rig transform="translate(0 -20)"><g transform="translate(46 12) scale(.90)">'+cart+
- '<g transform="'+flightTransform(l.santa)+'">'+santa(pose,talking)+'</g></g></g>'+gifts;
+ (scene==="forestFlight"?'':'<g transform="'+flightTransform(l.santa)+'">'+santa(pose,talking)+'</g>')+'</g></g>'+gifts;
 }
 // Use the recorded track as the sole clock, including after seeking, waiting or pause.
 function bindFlightFrame(visual,chapter,part,index){

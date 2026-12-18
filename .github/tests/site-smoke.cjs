@@ -56,6 +56,21 @@ async function test(browser,options,label){
        assert(calmEnd.sleigh-takeoff.sleigh>25&&takeoff.near-calmEnd.near>takeoff.cloud-calmEnd.cloud,'foreground moves faster than cloud');
        assert.equal(spread.gifts.length,3);
        assert(spread.gifts[0]<spill.gifts[0]&&spread.gifts[1]>spill.gifts[1]+100&&spread.gifts[2]>spread.gifts[1],'parcels fly out of the sleigh');
+       const flightStudy=await page.evaluate(()=>{
+         const host=document.createElement('div');
+         host.innerHTML=draw('forestFlight','bag',true,3);
+         const rider=host.querySelector('[data-forest-rider]'),web=host.querySelector('[data-forest-landmark]');
+         const ground=document.createElement('div');ground.innerHTML=parkReference();
+         const ropePaths=node=>[...node.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');
+         const forest={one:host.querySelectorAll('[data-flight-rig] .talk').length===1,
+           riding:!!rider?.querySelector('.talk')&&!!rider.nextElementSibling,
+           onGround:!!web?.closest('[data-flight-layer="near"]'),sameStructure:!!web&&ropePaths(web)===ropePaths(ground.querySelector('.park-landmark > g'))};
+         return [forest,...['sleigh','storm','lost'].map(scene=>{
+           host.innerHTML=draw(scene,'bag',true,0);
+           return !host.querySelector('[data-forest-rider],[data-forest-landmark]')&&host.querySelectorAll('.talk').length===1;
+         })];
+       });
+       assert.deepEqual(flightStudy,[{one:true,riding:true,onGround:true,sameStructure:true},true,true,true]);
        const rewardCue=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;visibility:hidden';document.body.append(test);
          const read=(earned,reveal)=>{
