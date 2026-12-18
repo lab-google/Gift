@@ -56,6 +56,24 @@ async function test(browser,options,label){
        assert(calmEnd.sleigh-takeoff.sleigh>25&&takeoff.near-calmEnd.near>takeoff.cloud-calmEnd.cloud,'foreground moves faster than cloud');
        assert.equal(spread.gifts.length,3);
        assert(spread.gifts[0]<spill.gifts[0]&&spread.gifts[1]>spill.gifts[1]+100&&spread.gifts[2]>spread.gifts[1],'parcels fly out of the sleigh');
+       const rewardCue=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;visibility:hidden';document.body.append(test);
+         const read=(earned,reveal)=>{
+           const completed=earned.every(Boolean);
+           test.innerHTML=finaleTrail(earned,completed,reveal);
+           const svg=test.querySelector('[data-finale-path]');
+           const animations=svg.getAnimations({subtree:true});
+           return {flags:[...svg.querySelectorAll('[data-earned]')].map(e=>+e.dataset.earned),links:svg.querySelectorAll('.finale-spark-line').length,
+             disabled:test.querySelector('#ending').disabled,decorative:svg.getAttribute('aria-hidden')==='true',
+             moving:animations.length,end:Math.max(0,...animations.map(a=>a.effect.getComputedTiming().endTime))};
+         };
+         try{return [read([false,false,false],false),read([true,false,true],false),read([true,true,true],true),read([true,true,true],false)];}
+         finally{test.remove();}
+       });
+       assert.deepEqual(rewardCue.map(({flags,links,disabled,moving,decorative})=>[flags,links,disabled,moving,decorative]),[
+         [[0,0,0],0,true,0,true],[[1,0,1],2,true,0,true],[[1,1,1],3,false,7,true],[[1,1,1],3,false,0,true]
+       ]);
+       assert(rewardCue[2].end>800&&rewardCue[2].end<=1150,'one short finale cue; no continuous motion');
        // Audio cuts redraw the SVG. The next shot must begin where the flap/letter just ended.
        const seams=await page.evaluate(()=>{
          const test=document.createElement('div');test.setAttribute('aria-hidden','true');
