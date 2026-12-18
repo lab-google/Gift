@@ -182,6 +182,11 @@
 }
 
 /* Ears stay rooted behind one hedge; the next line animates two physical hops. */
+.home-rabbit-shadow{animation:home-peek 1.40s .35s cubic-bezier(.24,.67,.3,1) both}
+.home-paw ellipse{animation:home-mark .48s calc(.15s + var(--step)) ease-out both}
+@keyframes home-peek{0%{transform:translateY(54px);opacity:0}52%{transform:translateY(-2px);opacity:.88}70%{transform:translateY(3px);opacity:.88}100%{transform:none;opacity:.88}}
+@keyframes home-mark{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.home-rabbit-shadow,.home-paw ellipse{animation:none}.home-rabbit-shadow{opacity:.88}}
 .rabbit-listen .clue-rabbit{animation:rabbit-settle 1.22s ease-in-out both}
 .rabbit-leap .clue-rabbit{animation:rabbit-two-hop 1.68s .07s cubic-bezier(.34,.61,.44,1) both}
 .rabbit-landing-leaves{transform-box:fill-box;transform-origin:center bottom}
@@ -477,6 +482,14 @@ function rabbitGrove(){
  [[400,344,.68],[493,377,.39],[870,383,.63],[40,375,.53]].map(a=>branch(...a)).join("")+
  '<g fill="#e6d8a7" opacity=".61"><circle cx="476" cy="128" r="2"/><circle cx="818" cy="167" r="2.5"/><circle cx="869" cy="141" r="1.5"/><circle cx="662" cy="117" r="1.5"/><circle cx="753" cy="232" r="2"/></g></g>';
 }
+function rabbitHome(){
+ const paw=[[72,224,-34],[104,217,-29],[136,223,-24],[171,215,-22],[210,217,-17],[256,209,-10]];
+ return '<g data-rabbit-home transform="translate(484 141)"><defs><linearGradient id="homeWalls" x2="1" y2="1"><stop stop-color="#d6b489"/><stop offset="1" stop-color="#886959"/></linearGradient><radialGradient id="homeWarm"><stop stop-color="#ffe39a" stop-opacity=".56"/><stop offset="1" stop-color="#ffe39a" stop-opacity="0"/></radialGradient><clipPath id="homeGlass"><rect x="62" y="80" width="87" height="65" rx="8"/></clipPath></defs>'+
+ '<path d="M-47 214Q43 178 168 191Q305 170 404 201L454 235Q172 288-45 241Z" fill="#395d57"/><path d="M8 220Q129 177 282 185L337 192Q241 205 201 218Q114 250 7 231Z" fill="#829483"/><ellipse cx="250" cy="211" rx="133" ry="17" fill="#284b49" opacity=".55"/>'+
+ '<g transform="translate(124 13)"><path d="M19 69L177 68l78 24v111l-78-10H19Z" fill="url(#homeWalls)" stroke="#5f504a" stroke-width="3"/><path d="M178 73l77 19v111l-77-10Z" fill="#8b7362"/><path d="M19 171h157m-153 8h153m12-4 66 12" fill="none" stroke="#7a6c63" stroke-opacity=".55" stroke-width="2"/><path d="M5 78L88 9l98 5 91 78-101-15Z" fill="#926166" stroke="#634754" stroke-width="5" stroke-linejoin="round"/><path d="M88 9l98 5 91 78-34-11-60-57-97-3-57 54-24 3Z" fill="#c5d3bf"/><path d="M39 67l62-50m-36 50 41-32m84-10 57 53" fill="none" stroke="#e6d9af" stroke-width="2" stroke-linecap="round"/>'+
+ '<ellipse class="home-window-halo" cx="107" cy="112" rx="99" ry="81" fill="url(#homeWarm)"/><rect x="56" y="74" width="99" height="77" rx="9" fill="#73554e"/><rect x="62" y="80" width="87" height="65" rx="8" fill="#f8d187"/><g clip-path="url(#homeGlass)"><g class="home-rabbit-shadow" fill="#8e5b63"><path d="M81 151Q77 133 92 127L91 111Q88 99 94 94Q101 94 103 108l3 13 3-16q3-13 9-10 6 5 0 20l-2 12q13 8 13 24Z"/></g></g><path d="M105 82v10m0 53v-9m-41-15h14m56 0h13" stroke="#b58564" stroke-width="2"/><path d="M54 151h103" stroke="#e6c59b" stroke-width="4" stroke-linecap="round"/><path d="M189 193v-63q18-20 40 6v62Z" fill="#644d56" stroke="#695457" stroke-width="3"/><path d="M192 191l35 5m-28-62v50m16-47v51" stroke="#97746f" stroke-width="1.7"/><circle cx="219" cy="166" r="3" fill="#edc87f"/></g>'+
+ '<g fill="#ead8a6" fill-opacity=".81">'+paw.map(([x,y,a],i)=>'<g data-home-paw class="home-paw" style="--step:'+i*.16+'s" transform="translate('+x+' '+y+') rotate('+a+')"><ellipse rx="5.3" ry="3.9"/><ellipse cx="-4" cy="-5" rx="1.7" ry="2.1"/><ellipse cy="-6" rx="1.6" ry="2.2"/><ellipse cx="4" cy="-5" rx="1.7" ry="2"/></g>').join("")+'</g></g>';
+}
 function rabbitHollow(hop){
  const ears='<g stroke="#674e45" stroke-width="2.5"><g transform="rotate(-13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><g transform="translate(64 -4) rotate(13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><path d="M-7 70Q-3 56 10 52Q14 45 23 48Q31 40 42 48Q56 46 67 59L71 71Q40 79-7 70Z" fill="#bba990"/><path d="M10 58q13-7 21-6m5 1q10 0 17 4" fill="none" stroke="#ddc7a6" stroke-width="1.7" opacity=".76"/></g>';
  const leaves=(x,y,s,delay)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><g class="rabbit-landing-leaves" style="--rabbit-step:'+delay+'s"><path d="M-19 6q-20-16-8-30 24 1 28 28Q6-24 26-20 36-4 13 9q26-14 36 3-14 17-41 6Q-21 26-36 13q4-10 17-7Z" fill="#6b9b7e" stroke="#537f71" stroke-width="2"/><path d="M-23 12l19 5m1 0 19-22m-17 22-13-26m19 27 25-3" stroke="#a9b898" fill="none" stroke-width="1.3" stroke-linecap="round"/></g></g>';
@@ -486,7 +499,8 @@ function rabbitHollow(hop){
  return '<g data-rabbit-hollow="'+(hop?"hop":"listen")+'" class="'+(hop?"rabbit-leap":"rabbit-listen")+'">'+clueActor(580,235,'rabbit',ears)+hedge+'</g>';
 }
 function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer");let b=inReward?rewardHall(scene):(scene==="web"||scene==="webKids")?parkLandscape():scene==="ears"?rabbitGrove():backdrop(scene),actorX=80,actorY=inReward?158:scene==="ears"?171:220,scale=1.12;
-if(scene==="night"||scene==="house"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
+if(scene==="house")b+=rabbitHome();
+if(scene==="night"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(scene==="tracks")b+=Array.from({length:7},(_,i)=>'<g class="spark" fill="#ffe4a4"><ellipse cx="'+(420+i*58)+'" cy="'+(390-i*21)+'" rx="10" ry="6"/><circle cx="'+(425+i*58)+'" cy="'+(380-i*21)+'" r="3"/></g>').join("");
 if(scene==="three")b+=colors.map((c,i)=>envelope(385+i*171,175+i%2*42,150,c,"closed",String(i+1))).join("")+times.slice(1,4).map((t,i)=>'<text x="'+(460+i*171)+'" y="335" text-anchor="middle" fill="#fff2c4" font-size="22">'+t+'</text>').join("");
 if(scene.startsWith("letter")){let mode=scene==="letterFly"?"fly":scene==="letterOpen"?"open":scene==="letterPaper"?"paper":"closed";if(mode==="paper")b+='<circle cx="615" cy="210" r="160" fill="url(#glow)"/>';b+=envelope(450,165,330,colors[part-1],mode,String(part))}
