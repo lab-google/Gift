@@ -137,6 +137,27 @@ async function test(browser,options,label){
          }finally{test.remove();}
        });
        assert.deepEqual(skyGift,{entering:true,opaque:true,settled:true,large:true,continued:true,staticReturn:true,fits:true});
+       const codeClue=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         try{
+           return [['door','search'],['lock','point'],['year','point'],['month','point'],['lock','think']].map(([scene,pose])=>{
+             test.innerHTML=draw(scene,pose,true,1);
+             const door=test.querySelector('[data-frost-door]'),plate=door.querySelector('.magic-door-plate');
+             const group=[...plate.querySelectorAll('[data-lock-group]')];
+             const shapes=group.map(src=>[src.querySelectorAll('[data-lock-slot]').length,src.querySelectorAll('.magic-door-focus').length]);
+             const slots=group.map(g=>[...g.querySelectorAll('[data-lock-slot] rect')]);
+             const gap=+slots[1][0].getAttribute('x')-(+slots[0].at(-1).getAttribute('x') + +slots[0].at(-1).getAttribute('width'));
+             return {anchor:door.getAttribute('transform'),shapes,gap,plateAnimations:plate.getAnimations().length,
+               hiddenAnswer:[...plate.querySelectorAll('[data-lock-slot]')].every(e=>e.textContent==='?')};
+           });
+         }finally{test.remove();}
+       });
+       const expectedClue=[{year:0,month:0,move:0},{year:0,month:0,move:1},{year:1,month:0,move:0},
+                           {year:0,month:1,move:0},{year:0,month:0,move:0}].map(c=>({
+         anchor:"translate(490 58)",shapes:[[4,c.year],[2,c.month]],gap:19,plateAnimations:c.move,hiddenAnswer:true
+       }));
+       assert.deepEqual(codeClue,expectedClue);
+
 
 
 

@@ -103,6 +103,14 @@
  .sky-gift-arrival .sky-parcel,.sky-gift-arrival .sky-gift-wake{animation:none}
  .sky-gift-wake{opacity:0}
 }
+
+/* It is the same door in each cut; the visual cue changes without moving the code. */
+.magic-door-plate{transform-box:fill-box;transform-origin:center}
+.magic-door-intro .magic-door-plate{animation:door-plate-arrival .84s cubic-bezier(.22,.68,.28,1) both}
+.magic-door-focus{animation:door-focus-in .64s ease-out both}
+@keyframes door-plate-arrival{from{transform:scale(.94)}to{transform:none}}
+@keyframes door-focus-in{from{opacity:.42}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.magic-door-intro .magic-door-plate,.magic-door-focus{animation:none}}
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -245,6 +253,19 @@ function skyGiftScene(arrival){
  const wake='<g class="sky-gift-wake" opacity="0" fill="none" stroke="#ffdf97" stroke-linecap="round"><path d="M-224 71Q-166 62-111 29Q-63-7 1-24" stroke-width="4" stroke-dasharray="2 13"/><path d="M-227 82Q-166 76-131 58" stroke-width="2.5"/></g>';
  return '<g data-sky-gift class="'+(arrival?'sky-gift-arrival':'sky-gift-return')+'" transform="translate(700 197)">'+glow+wake+cloud+'<g class="sky-parcel">'+parcel+'</g><g fill="#ffe6a4"><path d="M-115-22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M108-31l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></g>';
 }
+function frostDoor(scene,pose){
+ const arch='<defs><linearGradient id="magicDoorWood" x2="1" y2="1"><stop stop-color="#bc8a67"/><stop offset=".52" stop-color="#8e604b"/><stop offset="1" stop-color="#433f54"/></linearGradient><linearGradient id="magicDoorTrim" x2="1" y2="1"><stop stop-color="#ffdea0"/><stop offset=".45" stop-color="#c58c55"/><stop offset="1" stop-color="#815c50"/></linearGradient></defs><ellipse cx="198" cy="291" rx="187" ry="20" fill="#212c43" opacity=".28"/><path d="M23 282V129C23 60 92 8 193 8S363 60 363 129V282Z" fill="#2e435a" stroke="#405d72" stroke-width="8"/><path d="M34 280V130C34 63 99 18 193 18S352 63 352 130V280Z" fill="url(#magicDoorTrim)" stroke="#ffdfa7" stroke-width="3"/><path d="M46 278V132C46 73 108 30 193 30S340 73 340 132V278Z" fill="url(#magicDoorWood)" stroke="#664d48" stroke-width="4"/><path d="M55 275V132C55 78 112 41 193 41S331 78 331 132V275M193 44V272M80 119v151m38-183v181m151-181v181m38-149v151" stroke="#6e5150" stroke-opacity=".63" fill="none" stroke-width="3"/><path d="M42 99Q64 49 107 30L130 29L126 37L102 39L88 52L76 52L73 66L65 68L60 83L54 84L50 96ZM241 21Q312 28 344 90L350 100L343 111L338 99L333 95L324 74L305 67L299 55L277 52L269 44L250 40Z" fill="#c6e4e8" opacity=".83"/><path d="M183 64l10-11 10 11 10 10-10 10-10 11-10-11-10-10Z" fill="#d9ac72" stroke="#684652" stroke-width="3"/><path d="M193 62V86M181 74H205" stroke="#ffdf9d" stroke-width="2"/><path d="M17 280H372l9 13H9Z" fill="#829faf" stroke="#4e6578" stroke-width="3"/>';
+ const screws=[[14,14],[352,14],[14,102],[352,102]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#c79d65" stroke="#8d644b" stroke-width="1.5"/>').join('');
+ const groups=[['year',4,22,204],['month',2,245,99]].map(([key,count,x,width])=>{
+   const focus=scene===key;
+   const markers=focus?'<g class="magic-door-focus"><rect x="'+(x-5)+'" y="25" width="'+(width+10)+'" height="69" rx="11" fill="none" stroke="#fff0ad" stroke-width="3.5"/><path d="M'+(x+width/2-6)+' 17l6 6 6-6-6-5Z" fill="#ffe6a7" stroke="#baa373" stroke-width="1"/></g>':'';
+   const slots=Array.from({length:count},(_,i)=>{const left=x+i*54;return '<g data-lock-slot><rect x="'+left+'" y="34" width="42" height="52" rx="7" fill="'+(focus?'#f7d783':'#3e5869')+'" stroke="'+(focus?'#ffeeb7':'#9bb4b9')+'" stroke-width="2"/><path d="M'+(left+6)+' 41h30" stroke="'+(focus?'#fff0b4':'#668494')+'" stroke-width="1.4"/><text x="'+(left+21)+'" y="70" text-anchor="middle" font-size="31" font-weight="800" fill="'+(focus?'#382d30':'#f1e3c8')+'">?</text></g>';}).join('');
+   const bracket='<path d="M'+x+' 104v5h'+width+'v-5" fill="none" stroke="#d0b58a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+   return '<g data-lock-group="'+key+'" data-clue-active="'+focus+'">'+markers+slots+bracket+'</g>';
+ }).join('');
+ const plate='<g transform="translate(10 116)"><g class="magic-door-plate"><rect x="4" y="5" width="366" height="121" rx="18" fill="#241f36" opacity=".55"/><rect width="366" height="118" rx="17" fill="#213c52" stroke="url(#magicDoorTrim)" stroke-width="5"/><rect x="7" y="7" width="352" height="104" rx="13" fill="none" stroke="#9f8970" stroke-width="1"/>'+screws+groups+'</g></g>';
+ return '<g data-frost-door class="'+(scene==="lock"&&pose==="point"?'magic-door-intro':'magic-door-hold')+'" transform="translate(490 58)">'+arch+plate+'</g>';
+}
 function draw(scene,pose,talking,part){if(scene==="clue")return svg('<g class="zoom">'+park()+'</g>');let b=backdrop(scene), actorX=80,actorY=220,scale=1.12;
 if(scene==="night"||scene==="house"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(flightScenes.has(scene)){b+=flightScene(scene);actorX=flightLayout.santa.x;actorY=flightLayout.santa.y;scale=flightLayout.santa.scale;}
@@ -253,7 +274,7 @@ if(scene==="three")b+=colors.map((c,i)=>envelope(385+i*171,175+i%2*42,150,c,"clo
 if(scene.startsWith("letter")){let mode=scene==="letterFly"?"fly":scene==="letterOpen"?"open":scene==="letterPaper"?"paper":"closed";if(mode==="paper")b+='<circle cx="615" cy="210" r="160" fill="url(#glow)"/>';b+=envelope(450,165,330,colors[part-1],mode,String(part))}
 if(scene==="cloud")b+=skyGiftScene(pose==="shock");
 if(scene==="stairs")b+=stairScene(talking);
-if(["door","lock","year","month"].includes(scene)){b+='<g transform="translate(525 75)"><path d="M0 340V110Q0 0 150 0Q300 0 300 110V340Z" fill="#6c554b" stroke="#e5bf76" stroke-width="9"/><path d="M25 340V110Q25 22 150 22Q275 22 275 110V340Z" fill="#a77d58" stroke="#51392e" stroke-width="4"/><rect x="22" y="145" width="256" height="96" rx="15" fill="#183343" stroke="#f4ce7e" stroke-width="4"/>'+Array.from({length:6},(_,i)=>'<rect x="'+(36+i*39)+'" y="162" width="34" height="54" rx="6" fill="'+((scene==="year"&&i<4)||(scene==="month"&&i>=4)?'#ffdc7c':'#29475b')+'" stroke="#f5d397" stroke-width="2"/><text x="'+(53+i*39)+'" y="199" fill="'+((scene==="year"&&i<4)||(scene==="month"&&i>=4)?'#42321f':'#e5d5af')+'" text-anchor="middle" font-size="26">?</text>').join("")+'</g>'}
+if(["door","lock","year","month"].includes(scene))b+=frostDoor(scene,pose);
 if(scene==="lift"||scene==="up")b+=liftScene(scene==="up");
 if(scene==="ears"){
  const ears='<g stroke="#674e45" stroke-width="2.5"><g transform="rotate(-13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><g transform="translate(64 -4) rotate(13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g></g>';
