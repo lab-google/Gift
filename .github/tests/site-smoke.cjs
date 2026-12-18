@@ -99,13 +99,27 @@ async function test(browser,options,label){
            const beforeTop=[visible(title),visible(seal)];
            for(const motion of animations)motion.finish();
            const shots=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[4].shots;
-           return {same:reveal.getAttribute('transform')===before&&sameCard(reveal)===base,
+           return {words:title.textContent,same:reveal.getAttribute('transform')===before&&sameCard(reveal)===base,
              endingBadge:titles[4],shownEarly,beforeTop,settled:[visible(title),visible(seal)],staticCard:reveal.querySelector('.award-card').getAnimations().length===0,
              introFits:introLength<1000*(shots[5].start-shots[4].start),
              revealFits:revealLength<1000*(shots[6].start-shots[5].start)};
          }finally{test.remove();}
        });
-       assert.deepEqual(award,{same:true,endingBadge:"冒險結局",shownEarly:false,beforeTop:[0,0],settled:[1,1],staticCard:true,introFits:true,revealFits:true});
+       assert.deepEqual(award,{words:"聖誕小勇士",same:true,endingBadge:"冒險結局",shownEarly:false,beforeTop:[0,0],settled:[1,1],staticCard:true,introFits:true,revealFits:true});
+       const climb=await page.evaluate(()=>{
+         const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
+         try{
+           test.innerHTML=draw('stairs','walk',true,1);
+           const actor=test.querySelector('.stair-actor'),a=actor.getAnimations()[0],length=a.effect.getTiming().duration;
+           const xy=()=>{const m=new DOMMatrix(getComputedStyle(actor).transform);return [m.e,m.f];};
+           a.pause();a.currentTime=0;const initial=xy();a.finish();
+           const shots=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[1].shots;
+           return {initial,arrival:xy(),treads:test.querySelectorAll('.stair-tread').length,
+             fits:length<=1000*(shots[6].start-shots[5].start)-500,caption:data[4][5][1]};
+         }finally{test.remove();}
+       });
+       assert.deepEqual(climb,{initial:[0,0],arrival:[396,-156],treads:7,fits:true,caption:"聖誕小勇士！"});
+
 
 
      }
