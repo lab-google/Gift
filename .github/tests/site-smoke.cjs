@@ -34,6 +34,26 @@ async function test(browser,options,label){
        assert.equal(openingCover.title,"聖誕老人的三封魔法密信");assert.equal(openingCover.button,"▶ 播放故事");
        assert.equal(openingCover.hidden,"true");assert.deepEqual(openingCover.envelopes,["1","2","3"]);
        assert(openingCover.duration>0&&openingCover.duration<=1200&&openingCover.clear&&openingCover.ctaVisible);
+       const nightGreeting=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           let frame=null;
+           return [['night','idle'],['night','wave'],['night','cheer'],['sleigh','bag'],['three','book']].map(([scene,pose])=>{
+             host.innerHTML=draw(scene,pose,pose!=="idle",0);
+             const cottage=host.querySelector('[data-night-cottage]');if(!cottage)return null;
+             const shell=cottage.querySelector('[data-night-shell]'),windows=[...cottage.querySelectorAll('[data-night-window]')];
+             const id=[shell.getAttribute('transform'),shell.innerHTML].join();
+             frame??=id;
+             const motion=windows.map(e=>e.getAnimations()[0]);
+             const sample=ms=>{motion.forEach(a=>{if(a){a.pause();a.currentTime=ms;}});return windows.map(w=>Number(getComputedStyle(w).opacity));};
+             const early=sample(260),end=sample(1300);
+             return {mode:cottage.dataset.nightCottage,continuity:frame===id,motion:motion.filter(Boolean).length,
+               keys:windows.map(e=>e.dataset.nightWindow),ripple:early[0]>early[1],end};
+           });
+         }finally{host.remove();}
+       });
+       assert.deepEqual(nightGreeting,[['waiting',0,false,[.24,.24]],['greeting',2,true,[1,1]],['ready',0,false,[1,1]]]
+         .map(([mode,motion,ripple,end])=>({mode,continuity:true,motion,keys:['front','side'],ripple,end})).concat([null,null]));
        const trail=await page.evaluate(()=>{
          const preview=document.createElement('div');document.body.append(preview);
          try{

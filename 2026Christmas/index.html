@@ -137,6 +137,12 @@
 @keyframes park-arrive{from{transform:translateY(10px);opacity:.65}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.park-entrance .park-landmark{animation:none}}
 
+/* Wake the same windows on the spoken greeting, not again on the return shot. */
+.night-waiting [data-night-window]{opacity:.24}
+.night-greeting [data-night-window]{animation:night-wake .84s var(--night-delay) ease-out both}
+@keyframes night-wake{from{opacity:.24}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.night-greeting [data-night-window]{animation:none}}
+
 /* A single book-cover composition; the original subtitle, title and Play stay real HTML. */
 .cover.cover-story{display:grid;align-items:center;min-height:clamp(450px,66vh,590px);padding:clamp(17px,3.7vw,46px);overflow:hidden;background:radial-gradient(ellipse at 75% 15%,#274b51,transparent 74%),linear-gradient(135deg,#19323f,#101f31 76%);text-align:left}
 .cover-layout{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);align-items:center;gap:clamp(17px,3vw,35px);width:100%}
@@ -704,6 +710,42 @@ function dispatchScene(){
  }).join('');
  return '<g data-dispatch>'+rack+cards+'</g>';
 }
+function nightCottage(pose){
+ const beat=pose==="wave"?"greeting":pose==="cheer"?"ready":"waiting";
+ const frames='<g data-night-frame><rect x="57" y="143" width="55" height="53" rx="8" fill="#775655"/><path d="M54 193h61l-3 7H58Z" fill="#d9c4a9"/><path d="m261 145 43-6v43l-43 7Z" fill="#635160"/><path d="m257 186 50-7-1 7-46 7Z" fill="#bb9f96"/></g>';
+ const windowGlow=(key,d,light,join,delay)=>'<g data-night-window="'+key+'" style="--night-delay:'+delay+'s">'+light+
+  '<path d="'+d+'" fill="url(#greetingGlass)"/><path d="'+join+'" fill="none" stroke="#ad795b" stroke-width="2.7" stroke-linecap="round"/></g>';
+ const windows='<g data-night-lamps>'+windowGlow("front","M63 189v-34q0-5 5-5h32q6 0 6 6v33Z",
+  '<ellipse cx="84" cy="167" rx="49" ry="39" fill="url(#greetingHalo)"/><path d="M70 190h32l20 46q-42 14-88 3Z" fill="#ffd28a" opacity=".20"/>',
+  "M84 152v36m-20-19h41",.04)+windowGlow("side","m267 151 32-5v32l-32 5Z",
+  '<ellipse cx="283" cy="162" rx="38" ry="32" fill="url(#greetingHalo)"/><path d="m273 182 20-3 22 50q-26 13-57 6Z" fill="#ffcf89" opacity=".17"/>',
+  "M282 149v31m-14-12 30-4",.27)+'</g>';
+ const house='<g data-night-shell transform="translate(514 137)">'+
+  '<ellipse cx="176" cy="260" rx="195" ry="42" fill="url(#greetingGround)"/><path d="M-20 267q62-30 142-30 77 9 170-12l58 20q-47 29-142 33-114 21-228-11Z" fill="#9bb1b2"/>'+
+  '<path d="M-12 257q62-26 128-23 73 10 168-11l51 14q-60 22-128 25-107 19-219-5Z" fill="#e4e8d6"/>'+
+  '<path d="M35 127 135 50l109 71v129l-26 10H43l-8-12Z" fill="url(#greetingWall)" stroke="#655059" stroke-width="4"/>'+
+  '<path d="m244 117 81-13v126l-81 20Z" fill="#8f6c69" stroke="#655059" stroke-width="4"/><path d="m247 127 74-12v107l-74 20Z" fill="url(#greetingSide)"/>'+
+  '<path d="M42 137h194m-194 77h104m-100 17h94m78-13h23m16-19 57-12m-58 25 59-16" fill="none" stroke="#8d675f" stroke-opacity=".65" stroke-width="2"/>'+
+  '<path d="M41 243h104m74 2h25l78-21M42 244l37 2 20-4 31 4m94-2 18-3" fill="none" stroke="#e0c9a7" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="M146 252v-85q35-36 66 0v86Z" fill="#705056" stroke="#694e57" stroke-width="4"/><path d="M154 251v-81q27-25 50 0v80Z" fill="#90676a"/>'+
+  '<path d="M169 165v84m15-88v89m14-82v78m-46 5h57" fill="none" stroke="#70535c" stroke-width="2.7"/><circle cx="191" cy="207" r="3.2" fill="#e9b871"/>'+
+  '<path d="M239 67V21l20-6 20 9v56Z" fill="#a56c67" stroke="#654c53" stroke-width="3"/><path d="m235 22 24-11 24 9-3 10-23-4-21 5Z" fill="#dce8d9"/>'+
+  '<path d="m134 27 104 5 104 83-84 21Z" fill="#85575d" stroke="#59454e" stroke-width="4"/><path d="m172 52 66-7 86 62-28 7Z" fill="#b87e78"/>'+
+  '<path d="M11 140 134 28l124 108-14 13L135 63l-108 91Z" fill="#9f6164" stroke="#654b53" stroke-width="4" stroke-linejoin="round"/>'+
+  '<path d="M7 139 134 21l104 5 109 87-19 6-89-71-102-7L26 143l-10 8Z" fill="#e9ecdc"/>'+
+  '<path d="M17 144 134 38l16 5 103 93-10 9L136 60 26 152Z" fill="#d3ddd2"/>'+
+  '<path d="M88 92l46-42 42 36m-12-49 67 5 44 34m-230 46 17-16" fill="none" stroke="#fff0cf" stroke-opacity=".7" stroke-width="2.1" stroke-linecap="round"/>'+
+  '<path d="M123 119q11-20 22 0v15h-22Z" fill="#684e56"/><path d="M127 123h14m-7-13v21" fill="none" stroke="#c7a077" stroke-width="2"/>'+
+  '<path d="M93 255q25-4 42 2m62 2 30-4m-129 8 31 2m99-6 24-4m64-6 19-5" fill="none" stroke="#fff5dc" stroke-opacity=".74" stroke-width="3" stroke-linecap="round"/>'+
+  frames+'</g>';
+ return '<g data-night-cottage="'+beat+'" class="night-'+beat+'" aria-hidden="true"><defs>'+
+  '<linearGradient id="greetingWall" x2="1" y2="1"><stop stop-color="#dfbd91"/><stop offset="1" stop-color="#9c746b"/></linearGradient>'+
+  '<linearGradient id="greetingSide" x2="0" y2="1"><stop stop-color="#bc8a7c"/><stop offset="1" stop-color="#846874"/></linearGradient>'+
+  '<linearGradient id="greetingGlass" x2="0" y2="1"><stop stop-color="#fff1b7"/><stop offset="1" stop-color="#f2b66e"/></linearGradient>'+
+  '<radialGradient id="greetingHalo"><stop stop-color="#ffce82" stop-opacity=".57"/><stop offset="1" stop-color="#ffce82" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="greetingGround"><stop stop-color="#24384e" stop-opacity=".56"/><stop offset="1" stop-color="#24384e" stop-opacity="0"/></radialGradient>'+
+  '</defs>'+house+'<g transform="translate(514 137)">'+windows+'</g></g>';
+}
 function snowTrail(){
  // ViewBox coordinates follow the top face of the drift. Alternate the hooves
  // and narrow their stride/scale around the bend, rather than twinkling in the sky.
@@ -719,7 +761,7 @@ function snowTrail(){
 }
 function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",leavingRabbit=part===2&&scene==="forest"&&pose==="wave",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene||leavingRabbit?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
-if(scene==="night"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
+if(scene==="night")b+=nightCottage(pose);
 if(scene==="tracks")b+=snowTrail();
 if(scene==="three")b+=dispatchScene();
 if(scene.startsWith("letter")){let mode=scene==="letterFly"?"fly":scene==="letterOpen"?"open":scene==="letterPaper"?"paper":"closed";if(mode==="paper")b+='<circle cx="615" cy="210" r="160" fill="url(#glow)"/>';b+=envelope(450,165,330,colors[part-1],mode,String(part))}
