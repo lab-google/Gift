@@ -39,6 +39,18 @@
  .clue-map-route{stroke-dashoffset:0}
 }
 
+/* The original silent shot dissolves out of the parchment instead of cutting
+   straight to the reference. The original sketch and zoom art stay exact. */
+.park-map-passage{animation:park-map-dissolve 1.04s cubic-bezier(.35,.06,.25,1) both}
+.park-map-page{transform-box:fill-box;transform-origin:center;animation:park-map-pan 1.04s cubic-bezier(.23,.66,.31,1) both}
+.park-map-page .clue-map-route,.park-map-page .map-landmark-highlight{animation:none}
+.park-map-page .clue-map-route{stroke-dashoffset:0}
+@keyframes park-map-dissolve{0%{opacity:1}26%{opacity:.88}100%{opacity:0}}
+@keyframes park-map-pan{from{transform:none}to{transform:translate(-114px,25px) scale(1.24)}}
+@media(prefers-reduced-motion:reduce){
+ .park-map-passage,.park-map-page{display:none;animation:none}
+}
+
 /* Portrait framing keeps the speaking face above a two-line caption.
    The waiting and moving cabin share the same narrator anchor. */
 @media(max-width:650px) and (orientation:portrait){
@@ -405,7 +417,8 @@ function parkScaleCue(){
  const width='<g data-web-size-mode="width">'+line('M462 316v17h354v-17',.35)+person(723,309,true)+'</g>';
  return '<g data-web-size aria-hidden="true">'+height+width+'</g>';
 }
-function parkReference(){return svg(parkLandscape()+parkLandmarkFrame(true));}
+function parkReferenceArt(){return parkLandscape()+parkLandmarkFrame(true);}
+function parkReference(){return svg(parkReferenceArt());}
 
 function backdrop(kind){let forest=/forest|ears|castle|house|web|map/.test(kind),sky=/cloud|stairs|door|lock|year|month|lift|up/.test(kind);let b='<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="'+(forest?'#173d40':sky?'#304d76':'#10283f')+'"/><stop offset="1" stop-color="'+(forest?'#56836d':sky?'#91b5ca':'#446b77')+'"/></linearGradient><radialGradient id="glow"><stop stop-color="#fff0b2" stop-opacity=".4"/><stop offset="1" stop-color="#fff0b2" stop-opacity="0"/></radialGradient></defs><rect width="960" height="540" fill="url(#bg)"/><circle cx="760" cy="92" r="110" fill="url(#glow)"/><circle cx="760" cy="92" r="37" fill="#f8df9f"/>'+stars();if(forest){b+=[0,120,260,680,810,960].map((x,i)=>tree(x,460,1.4+i%3*.22)).join("")+'<path d="M0 417Q500 350 960 415V540H0Z" fill="#284c44"/>'}else if(sky){b+=[[-25,390],[155,170],[345,420],[620,220],[880,430]].map(a=>'<g fill="#e1f0f1" opacity=".67"><ellipse cx="'+a[0]+'" cy="'+a[1]+'" rx="150" ry="37"/><ellipse cx="'+(a[0]+55)+'" cy="'+(a[1]-30)+'" rx="85" ry="44"/></g>').join("")}else{b+='<path d="M0 405Q270 300 550 398T960 397V540H0Z" fill="#d2e2dd"/><path d="M0 455Q250 370 520 450T960 431V540H0Z" fill="#e8efdf"/>'+[35,150,810,935].map((x,i)=>'<path d="M'+x+' 410l-40 -15 27 -35 -21 5 34 -68 34 68 -21 -5 27 35Z" fill="#375b54"/>').join("")}return b}
 function castleScene(pose){
@@ -587,6 +600,13 @@ function landmarkSketch(){
  const paper='<defs><linearGradient id="mapPaper" x2="1" y2="1"><stop stop-color="#fff0c4"/><stop offset=".63" stop-color="#ead2a7"/><stop offset="1" stop-color="#d9b481"/></linearGradient></defs><path d="M6 20L346 8l20 24-3 232L15 279Z" fill="#192b31" opacity=".40"/><path d="M4 14L336 7l20 21-3 225L7 264Z" fill="url(#mapPaper)" stroke="#99724c" stroke-width="4" stroke-linejoin="round"/><path d="M335 8l-1 24 21-3M20 24l308-7m-302 232 315-9" fill="none" stroke="#b28c62" stroke-width="2"/><path d="M41 59Q83 30 135 55T241 50Q286 29 315 49M27 197Q64 170 103 180m120 42Q278 193 330 203M33 62Q102 112 153 74m119 108q35-23 64 2" fill="none" stroke="#b3936a" stroke-opacity=".54" stroke-width="1.9"/>'+
  '<g transform="translate(301 64)" fill="none" stroke="#9e775a" stroke-width="1.9"><circle r="20"/><path d="M0-17 5-3l12 3-12 4L0 17-5 4l-12-4 12-3Z" fill="#ad805c"/></g>'+trees;
  return paper+'<path d="'+route+'" fill="none" stroke="#966151" stroke-opacity=".36" stroke-width="4" stroke-dasharray="6 7"/><path d="'+route+'" pathLength="1" class="clue-map-route" fill="none" stroke="#985b50" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="228" r="5.1" fill="#985b50"/><g class="map-landmark-highlight"><ellipse cx="209" cy="135" rx="108" ry="67" fill="#f8e2ac" stroke="#a57758" stroke-width="2.2" stroke-dasharray="7 6"/><g data-map-landmark transform="translate(59 55) scale(.293)">'+parkLandmark()+'</g><path d="M279 177l16 16m0-16-16 16" stroke="#a55446" stroke-width="5" stroke-linecap="round"/></g>';
+}
+const parkPaperAnchor=[459,70];
+function parkMapUnfold(){
+ const out='<g data-park-map-unfold class="park-map-passage" aria-hidden="true" pointer-events="none">'+backdrop('map')+
+ '<g transform="translate('+parkPaperAnchor.join(' ')+')"><g class="park-map-page">'+landmarkSketch()+'</g></g>'+
+ '<g transform="translate(80 220) scale(1.12)">'+santa('book',false)+'</g></g>';
+ return svg(parkReferenceArt()+out);
 }
 function clueActor(x,y,key,shape,delay=0){
  return '<g data-clue="'+key+'" transform="translate('+x+' '+y+')"><g class="clue-'+key+'" style="--clue-delay:'+delay+'s">'+shape+'</g></g>';
@@ -838,7 +858,7 @@ function snowTrail(){
  '<path d="'+toes+'" fill="#f5f2d9" transform="translate(0 2.5)"/><path d="'+toes+'" fill="#547782"/><path d="M-3-10Q-7-10-9-3M5-10q4 1 5 7" fill="none" stroke="#355461" stroke-width="2" stroke-linecap="round"/><path d="M-10 14l-3 2m21-2 2 2" fill="none" stroke="#7e9e9f" stroke-width="2.5" stroke-linecap="round"/></g></g>').join('');
  return '<g data-reindeer-trail>'+terrain+track+'</g>';
 }
-function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking,part===4&&scene==="sleigh"&&pose==="wave"));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",leavingRabbit=part===2&&scene==="forest"&&pose==="wave",onRoof=part===1&&scene==="cloud"&&pose==="search",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):onRoof?rooftopLanding():backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene||leavingRabbit||onRoof?171:220,scale=1.12;
+function draw(scene,pose,talking,part){if(scene==="clue")return part===3&&pose==="idle"&&!talking?parkMapUnfold():parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking,part===4&&scene==="sleigh"&&pose==="wave"));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",leavingRabbit=part===2&&scene==="forest"&&pose==="wave",onRoof=part===1&&scene==="cloud"&&pose==="search",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):onRoof?rooftopLanding():backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene||leavingRabbit||onRoof?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
 if(scene==="night")b+=nightCottage(pose);
 if(scene==="tracks")b+=snowTrail();
@@ -857,7 +877,7 @@ if(scene==="web"||scene==="webKids"){
  if(scene==="web"&&pose==="cheer")b+=parkScaleCue();
  if(scene==="webKids")b+=parkClimb();
 }
-if(scene==="map")b+=clueActor(459,70,'map',landmarkSketch());
+if(scene==="map")b+=clueActor(...parkPaperAnchor,'map',landmarkSketch());
 if(scene==="award")b+=awardScene(pose==="cheer");
 if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':leavingRabbit?' data-departure-guide':onRoof?' data-rooftop-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;

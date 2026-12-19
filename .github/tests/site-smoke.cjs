@@ -157,6 +157,34 @@ async function test(browser,options,label){
                  route:a.querySelector('[data-clue="map"] .clue-map-route')?.getAttribute('pathLength')};
        });
        assert.deepEqual(mapSketch,{linked:true,route:'1'});
+       const parkMapPassage=await page.evaluate(()=>{
+         const host=document.createElement('div');
+         host.style.cssText='position:fixed;width:320px;visibility:hidden';
+         document.body.append(host);
+         try{
+           host.innerHTML=draw('map','book',true,3);
+           const paper=host.querySelector('[data-clue="map"]'),ink=paper.querySelector('.clue-map').innerHTML;
+           const placement=paper.getAttribute('transform');
+           host.innerHTML=draw('clue','idle',false,3);
+           const passage=host.querySelector('[data-park-map-unfold]'),page=passage.querySelector('.park-map-page');
+           const at=ms=>{
+             for(const a of [passage.getAnimations()[0],page.getAnimations()[0]]){a.pause();a.currentTime=ms;}
+             const rect=page.getBoundingClientRect();
+             return {opacity:Number(getComputedStyle(passage).opacity),center:rect.x+rect.width/2,width:rect.width};
+           };
+           const start=at(0),middle=at(390),end=at(1040);
+           const pulled=middle.center<start.center&&end.center<middle.center&&middle.width>start.width;
+           const noReinking=page.querySelector('.clue-map-route').getAnimations().length===0;
+           const decorative=passage.getAttribute('aria-hidden')==='true'&&passage.getAttribute('pointer-events')==='none';
+           const linked=page.innerHTML===ink&&page.parentElement.getAttribute('transform')===placement;
+           passage.remove();
+           const target=document.createElement('div');target.innerHTML=parkReference();
+           const unchanged=host.querySelector('svg').innerHTML===target.querySelector('svg').innerHTML;
+           const isolated=[['clue','think',true,3],['clue','walk',true,3],['clue','wave',true,3],['clue','idle',false,2]].every(args=>draw(...args)===parkReference());
+           return {linked,unchanged,isolated,decorative,pulled,noReinking,from:start.opacity,between:middle.opacity>0&&middle.opacity<1,to:end.opacity};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(parkMapPassage,{linked:true,unchanged:true,isolated:true,decorative:true,pulled:true,noReinking:true,from:1,between:true,to:0});
        const rewardCue=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;visibility:hidden';document.body.append(test);
          const read=(earned,reveal)=>{
