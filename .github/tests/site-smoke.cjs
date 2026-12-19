@@ -103,6 +103,26 @@ async function test(browser,options,label){
        assert(calmEnd.sleigh-takeoff.sleigh>25&&takeoff.near-calmEnd.near>takeoff.cloud-calmEnd.cloud,'foreground moves faster than cloud');
        assert.equal(spread.gifts.length,3);
        assert(spread.gifts[0]<spill.gifts[0]&&spread.gifts[1]>spill.gifts[1]+100&&spread.gifts[2]>spread.gifts[1],'parcels fly out of the sleigh');
+       const goodbyeFlight=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           const render=(scene,pose,part)=>{host.innerHTML=draw(scene,pose,true,part);return host.querySelector('[data-farewell-sky]');};
+           const scoped=[render('sleigh','bag',0),render('forestFlight','bag',3),render('party','heart',4)].every(e=>!e);
+           const art=render('sleigh','wave',4),rig=host.querySelector('[data-farewell-rig]'),wake=art.querySelector('[data-farewell-wake]'),rider=rig.querySelector('[data-farewell-rider]');
+           const ch=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[4],f=bindFlightFrame(host,ch,4,7);
+           const rounded=n=>Math.round(n*10000)/10000;
+           const state=t=>{f(t);const m=rig.ownerSVGElement.getScreenCTM().inverse().multiply(rig.getScreenCTM());return {
+             z:rounded(m.a),x:rounded(m.e),y:rounded(m.f),connected:rig.getAttribute('transform')===wake.getAttribute('transform'),
+             drawn:Number(wake.querySelector('[data-farewell-stream]').getAttribute('stroke-dashoffset')),note:rig.querySelectorAll('.talk').length};};
+           const start=state(ch.shots[7].start),mid=state(ch.shots[7].start+4),end=state(ch.duration),back=state(ch.shots[7].start);
+           return {scoped,riding:!!rider?.querySelector(".talk")&&rider.getAttribute("transform")==="translate(155 -46) scale(.94)",start,cut:mid.z<.91&&mid.z>.68&&mid.x>start.x&&mid.y<start.y,end,back};
+         }finally{host.remove();}
+       });
+       assert(goodbyeFlight.scoped&&goodbyeFlight.riding&&goodbyeFlight.cut);
+       assert.deepEqual(goodbyeFlight.start,{z:1,x:107,y:-17,connected:true,drawn:.79,note:1});
+       assert(Math.abs(goodbyeFlight.end.z-.68)<.0001&&goodbyeFlight.end.x-goodbyeFlight.start.x>200&&goodbyeFlight.start.y-goodbyeFlight.end.y>30);
+       assert.equal(goodbyeFlight.end.connected,true);assert.equal(goodbyeFlight.end.drawn,0);
+       assert.deepEqual(goodbyeFlight.back,goodbyeFlight.start,'the same MP3 time reproduces the same farewell frame');
        const flightStudy=await page.evaluate(()=>{
          const host=document.createElement('div');
          host.innerHTML=draw('forestFlight','bag',true,3);

@@ -457,14 +457,14 @@ function flightLandscape(forest){
 function forestClearing(){
  return '<g data-forest-clearing transform="translate(627 245)"><path d="M-186 188Q-111 155-52 129Q18 87 82 86Q155 77 207 93Q271 110 331 132L393 191H-186Z" fill="#4b6c64"/><path d="M-97 148Q-48 136-4 119Q44 93 106 91Q145 87 177 89Q207 94 238 104Q209 115 149 117Q82 116 52 127Q10 146-55 153Z" fill="#7e8e74"/><path d="M8 115Q60 94 114 93Q180 86 220 105Q184 113 124 113Q77 110 35 121Z" fill="#a9a786"/><path d="M35 115q42-15 95-14m33 7 19-1m-210 37 18-7m234-17 12 3" fill="none" stroke="#c2bd91" stroke-width="2" stroke-linecap="round"/><path d="M-54 134l8-13 4 7 7-15 8 15 5-7 9 14m246-22 8-14 5 8 7-13 10 18" fill="#395c55"/><g data-forest-landmark transform="translate(-38 -42) scale(.31)">'+parkLandmark()+'</g></g>';
 }
-function sleighArt(scene,pose,talking){return `<!-- Gold curled runners and supporting brackets -->
+function sleighArt(scene,pose,talking,farewell){return `<!-- Gold curled runners and supporting brackets -->
 <path d="M113 215Q107 248 70 256M172 220Q158 246 137 257M287 219Q299 249 324 257M338 211Q358 249 383 253" stroke="#492719" stroke-width="17" fill="none"/>
 <path d="M113 215Q107 248 70 256M172 220Q158 246 137 257M287 219Q299 249 324 257M338 211Q358 249 383 253" stroke="#e8a13b" stroke-width="9" fill="none"/>
 <path d="M55 237C33 210 14 237 37 254Q46 265 74 265H348Q393 265 399 235C408 202 369 198 367 225Q365 239 380 238" stroke="#492719" stroke-width="23" fill="none"/>
 <path d="M55 237C33 210 14 237 37 254Q46 265 74 265H348Q393 265 399 235C408 202 369 198 367 225Q365 239 380 238" stroke="#ffc34f" stroke-width="14" fill="none"/>
 <path d="M76 260H341" stroke="#ffe294" stroke-width="3.5"/>
 <!-- Gift sack and wrapped presents -->
-${scene==="forestFlight"?'<g data-forest-rider transform="translate(155 -46) scale(.94)">'+santa(pose,talking)+'</g>':scene==="lost"?"":`<path d="M92 91Q64 57 91 40Q117 28 134 46Q160 28 181 43Q203 62 174 89Q204 124 181 155L92 153Q66 124 92 91Z" fill="#f3d4a0"/><path d="M96 82Q138 90 173 79L176 89Q138 100 94 92Z" fill="#d74438"/><path d="M138 86Q108 64 108 84Q106 102 138 90Q166 65 174 83Q177 99 141 91L151 112L140 107L131 113Z" fill="#db453c"/><path d="M103 49Q111 65 120 67M167 47Q162 61 153 67" stroke="#bf8650" stroke-width="3" fill="none"/><rect x="176" y="105" width="93" height="65" rx="5" fill="#d84b3d"/><rect x="172" y="101" width="101" height="15" rx="4" fill="#e9674b"/><path d="M217 106V167" stroke="#f6cb61" stroke-width="13"/><rect x="189" y="65" width="72" height="39" rx="4" fill="#558b4e"/><path d="M225 65V102" stroke="#f7cd62" stroke-width="10"/><path d="M225 65Q193 64 202 49Q214 33 225 65Q235 35 248 48Q258 63 225 65Z" fill="#ffd05c"/>`}
+${scene==="forestFlight"||farewell?'<g '+(farewell?'data-farewell-rider':'data-forest-rider')+' transform="translate(155 -46) scale(.94)">'+santa(pose,talking)+'</g>':scene==="lost"?"":`<path d="M92 91Q64 57 91 40Q117 28 134 46Q160 28 181 43Q203 62 174 89Q204 124 181 155L92 153Q66 124 92 91Z" fill="#f3d4a0"/><path d="M96 82Q138 90 173 79L176 89Q138 100 94 92Z" fill="#d74438"/><path d="M138 86Q108 64 108 84Q106 102 138 90Q166 65 174 83Q177 99 141 91L151 112L140 107L131 113Z" fill="#db453c"/><path d="M103 49Q111 65 120 67M167 47Q162 61 153 67" stroke="#bf8650" stroke-width="3" fill="none"/><rect x="176" y="105" width="93" height="65" rx="5" fill="#d84b3d"/><rect x="172" y="101" width="101" height="15" rx="4" fill="#e9674b"/><path d="M217 106V167" stroke="#f6cb61" stroke-width="13"/><rect x="189" y="65" width="72" height="39" rx="4" fill="#558b4e"/><path d="M225 65V102" stroke="#f7cd62" stroke-width="10"/><path d="M225 65Q193 64 202 49Q214 33 225 65Q235 35 248 48Q258 63 225 65Z" fill="#ffd05c"/>`}
 <!-- Rounded upholstered seat and curved body -->
 <path d="M76 117Q115 101 153 118Q185 139 204 158L308 156Q325 124 345 123Q364 122 370 140Q375 160 353 167L336 215Q304 236 164 235Q88 235 69 204Q48 167 52 137Z" fill="#b93b32"/>
 <path d="M166 143Q190 132 207 149Q226 133 245 148Q267 136 286 149Q308 139 323 156L321 181H184Z" fill="#9e3028"/>
@@ -505,18 +505,28 @@ function reindeerArt(){return `<!-- Reindeer: same egg-like proportions, flat ov
 <path d="M160 181Q155 190 153 198Q171 207 189 197Q185 189 180 180Q176 167 170 170Q164 170 160 181Z" fill="#ffc53f"/>
 <ellipse cx="171" cy="196" rx="5" ry="3" fill="#633a25" stroke="none"/>
 </g>`}
-function flightScene(scene,pose,talking){
+// Only the final goodbye leaves a quiet moonlit wake behind the common rig.
+function farewellSky(){
+ return '<g data-farewell-sky aria-hidden="true"><defs>'+
+  '<radialGradient id="farewellMoonwash"><stop stop-color="#eec6a5" stop-opacity=".29"/><stop offset=".62" stop-color="#bbb3c4" stop-opacity=".14"/><stop offset="1" stop-color="#adb2c6" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="farewellWakeGold" gradientUnits="userSpaceOnUse" x1="-67" y1="399" x2="122" y2="343"><stop stop-color="#e7bb88" stop-opacity="0"/><stop offset=".44" stop-color="#f6d59b" stop-opacity=".58"/><stop offset="1" stop-color="#fff1b7" stop-opacity=".84"/></linearGradient>'+
+  '</defs><ellipse cx="744" cy="129" rx="235" ry="131" fill="url(#farewellMoonwash)"/>'+
+  '<g data-farewell-wake opacity=".16"><path data-farewell-stream d="M124 344C81 359 61 366 12 365S-39 377-68 391" pathLength="1" stroke-dasharray="1" stroke-dashoffset=".79" fill="none" stroke="url(#farewellWakeGold)" stroke-width="4" stroke-linecap="round"/>'+
+  '<path d="M109 353Q63 377 11 374Q-26 373-49 389" fill="none" stroke="url(#farewellWakeGold)" stroke-width="1.8" stroke-linecap="round"/>'+
+  '<g fill="#ffe5ab" opacity=".78"><path d="M75 359l2.8 6 6.2 2.9-6.2 2.8-2.8 6.3-2.8-6.3-6.2-2.8 6.2-2.9Z"/><circle cx="53" cy="371" r="2.1"/><circle cx="26" cy="378" r="2.6"/><circle cx="-15" cy="384" r="1.7"/></g></g></g>';
+}
+function flightScene(scene,pose,talking,farewell=false){
  const l=flightLayout,windy=scene==="storm"||scene==="lost";
  const startX=l.sleigh.x+356*l.sleigh.scale,startY=l.sleigh.y+162*l.sleigh.scale;
  const endX=l.reindeer.x+68*l.reindeer.scale,endY=l.reindeer.y+148*l.reindeer.scale;
  const rope="M"+startX+" "+startY+" Q"+((startX+endX)/2)+" "+(Math.max(startY,endY)+22)+" "+endX+" "+endY;
  const wind=windy?'<g data-flight-gust opacity="0" fill="none" stroke="#e5f0ed" stroke-width="3.5" stroke-linecap="round"><path d="M3 205q105-36 177-21m325-22q123-33 211-15m85 37q79-11 151-2M8 414q158-44 284-20m412 20q102-24 240-8"/><path stroke-width="1.7" d="M39 219q97-27 186-19m340-46q70-16 145-11m-4 271q135-24 189-21"/></g>':'';
- const cart='<g stroke="#492719" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><g transform="'+flightTransform(l.sleigh)+'">'+sleighArt(scene,pose,talking)+'</g>'+
+ const cart='<g stroke="#492719" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><g transform="'+flightTransform(l.sleigh)+'">'+sleighArt(scene,pose,talking,farewell)+'</g>'+
  '<g transform="'+flightTransform(l.reindeer)+'">'+reindeerArt()+'</g>'+
  '<path d="'+rope+'" stroke="#492719" stroke-width="10" fill="none"/><path d="'+rope+'" stroke="#f7c658" stroke-width="5" fill="none"/><circle cx="'+endX+'" cy="'+endY+'" r="5" fill="#ffc849" stroke-width="2"/></g>';
  const gifts=scene==="lost"?l.gifts.map((g,i)=>'<g data-flight-gift="'+i+'" transform="translate('+g.x+' '+g.y+') rotate('+g.turn+')">'+gift(0,0,g.size,g.color)+'</g>').join(""):'';
- return flightLandscape(scene==="forestFlight")+wind+'<g data-flight-rig transform="translate(0 -20)"><g transform="translate(46 12) scale(.90)">'+cart+
- (scene==="forestFlight"?'':'<g transform="'+flightTransform(l.santa)+'">'+santa(pose,talking)+'</g>')+'</g></g>'+gifts;
+ return flightLandscape(scene==="forestFlight")+wind+(farewell?farewellSky():"")+'<g data-flight-rig'+(farewell?' data-farewell-rig':'')+' transform="translate(0 -20)"><g transform="translate(46 12) scale(.90)">'+cart+
+ (scene==="forestFlight"||farewell?'':'<g transform="'+flightTransform(l.santa)+'">'+santa(pose,talking)+'</g>')+'</g></g>'+gifts;
 }
 // Use the recorded track as the sole clock, including after seeking, waiting or pause.
 function bindFlightFrame(visual,chapter,part,index){
@@ -525,6 +535,7 @@ function bindFlightFrame(visual,chapter,part,index){
  const cloud=visual.querySelector('[data-flight-layer="clouds"]'),far=visual.querySelector('[data-flight-layer="far"]'),near=visual.querySelector('[data-flight-layer="near"]');
  const gust=visual.querySelector('[data-flight-gust]'),veil=visual.querySelector('[data-flight-veil]'),pendant=visual.querySelector('[data-flight-pendant]'),light=visual.querySelector('[data-flight-lantern]');
  const gifts=[...visual.querySelectorAll('[data-flight-gift]')];
+ const wake=visual.querySelector('[data-farewell-wake]'),stream=wake?.querySelector('[data-farewell-stream]');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const start=chapter.shots[part===0?2:index].start,end=chapter.shots[part===0?5:index+1]?.start??chapter.duration;
  const storm=part===0?chapter.shots[3].start:Infinity,lost=part===0?chapter.shots[4].start:Infinity;
@@ -538,7 +549,15 @@ function bindFlightFrame(visual,chapter,part,index){
    const phase=still?0:time-start;
    const wind=still?0:smooth((time-storm)/.9);
    const x=(travel-.5)*116,y=-22-8*Math.sin(travel*Math.PI*2)-wind*4*Math.sin(phase*2.7);
-   t(rig,x,y);t(far,-travel*35,0);t(cloud,-travel*105,0);t(near,-travel*169,0);
+   if(wake){
+     // A readable first wave, then distance, driven by the existing MP3 clock.
+     const rising=still ? .68 : smooth((travel-.18)/.82),zoom=1-.32*rising;
+     const left=107+124*rising,up=-17-104*rising-3*Math.sin(travel*Math.PI*2);
+     const placement='translate('+left.toFixed(2)+' '+up.toFixed(2)+') translate(490 205) scale('+zoom.toFixed(4)+') translate(-490 -205)';
+     rig.setAttribute('transform',placement);wake.setAttribute('transform',placement);
+     wake.setAttribute('opacity',String(.14+.66*rising));stream.setAttribute('stroke-dashoffset',String(.79*(1-rising)));
+   }else t(rig,x,y);
+   t(far,-travel*35,0);t(cloud,-travel*105,0);t(near,-travel*169,0);
    veil.setAttribute('opacity',String(still&&gust ? .22 : wind*.25));
    if(gust){t(gust,-3+6*Math.sin(phase*2.5),0);gust.setAttribute('opacity',still?".27":String(wind*(.30+.15*Math.sin(phase*3))))}
    pendant.setAttribute('transform','rotate('+(-4*Math.sin(phase*2)-wind*9*Math.sin(phase*3.2)).toFixed(2)+' 15 8)');
@@ -759,7 +778,7 @@ function snowTrail(){
  '<path d="'+toes+'" fill="#f5f2d9" transform="translate(0 2.5)"/><path d="'+toes+'" fill="#547782"/><path d="M-3-10Q-7-10-9-3M5-10q4 1 5 7" fill="none" stroke="#355461" stroke-width="2" stroke-linecap="round"/><path d="M-10 14l-3 2m21-2 2 2" fill="none" stroke="#7e9e9f" stroke-width="2.5" stroke-linecap="round"/></g></g>').join('');
  return '<g data-reindeer-trail>'+terrain+track+'</g>';
 }
-function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",leavingRabbit=part===2&&scene==="forest"&&pose==="wave",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene||leavingRabbit?171:220,scale=1.12;
+function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking,part===4&&scene==="sleigh"&&pose==="wave"));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",leavingRabbit=part===2&&scene==="forest"&&pose==="wave",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene||leavingRabbit?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
 if(scene==="night")b+=nightCottage(pose);
 if(scene==="tracks")b+=snowTrail();
