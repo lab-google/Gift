@@ -337,14 +337,48 @@ async function test(browser,options,label){
              host.innerHTML=draw(scene,pose,true,1);
              const actor=host.querySelector('[data-hall-guide]');
              if(!actor)return null;
-             const m=new DOMMatrix(getComputedStyle(actor).transform);
-             return {anchor:[m.a,m.e,m.f],mouth:!!actor.querySelector('.talk'),cabin:host.querySelector('[data-lift]').getAttribute('transform')};
+             // CSSOM may omit an SVG presentation attribute from its reported transform.
+             // Measure the painted placement in the scene's coordinates across engines.
+             const m=actor.ownerSVGElement.getScreenCTM().inverse().multiply(actor.getScreenCTM());
+             const anchor=[m.a,m.b,m.c,m.d,m.e,m.f].map(n=>Math.round(n*1000)/1000||0);
+             return {anchor,authored:actor.getAttribute('transform'),mouth:!!actor.querySelector('.talk'),
+               cabin:host.querySelector('[data-lift]').getAttribute('transform')};
            };
            return {portrait:matchMedia('(max-width:650px) and (orientation:portrait)').matches,shots:[read('lock','think'),read('lift','point'),read('up','cheer'),read('cloud','search')]};
          }finally{host.remove();}
        });
-       const guide={anchor:hallGuide.portrait?[1.04,69,153]:[1.12,80,220],mouth:true,cabin:'translate(513 54)'};
+       const guide={anchor:hallGuide.portrait?[1.04,0,0,1.04,69,153]:[1.12,0,0,1.12,80,220],
+         authored:'translate(80 220) scale(1.12)',mouth:true,cabin:'translate(513 54)'};
        assert.deepEqual(hallGuide.shots,[null,guide,guide,null],'narrow portrait composition stays on both lift shots only');
+       const captionDock=await page.evaluate(()=>{
+         if(!matchMedia('(orientation:landscape) and (max-height:500px)').matches)return null;
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:calc(100vw - 12px);visibility:hidden';
+         host.innerHTML='<div id="stage" class="stage"><div id="visual" style="width:100%;height:100%"></div><div id="sub" class="subtitle"></div></div>';
+         document.body.append(host);
+         const [stage,visual,subtitle]=['#stage','#visual','#sub'].map(sel=>host.querySelector(sel));
+         const measure=(scene)=>{
+           const [,line,,pose]=data[1].find(shot=>shot[2]===scene);
+           visual.innerHTML=draw(scene,pose,true,1);subtitle.textContent=line;
+           const art=visual.getBoundingClientRect(),image=visual.querySelector('svg').getBoundingClientRect();
+           const caption=subtitle.getBoundingClientRect(),mouth=visual.querySelector('.talk').getBoundingClientRect();
+           return {artHeight:art.height,imageDeviation:Math.abs(art.height-image.height),seam:caption.top-art.bottom,
+             mouthGap:caption.top-mouth.bottom,subFits:caption.bottom<=stage.getBoundingClientRect().bottom+1,
+             font:parseFloat(getComputedStyle(subtitle).fontSize)};
+         };
+         try{
+           const wait=measure('lift'),move=measure('up');
+           subtitle.textContent='';
+           return {wait,move,empty:visual.getBoundingClientRect().height};
+         }finally{host.remove();}
+       });
+       if(captionDock){
+         const {wait,move,empty}=captionDock;
+         for(const shot of [wait,move]){
+           assert(shot.artHeight>90&&shot.imageDeviation<1&&Math.abs(shot.seam)<1,'picture fits its own strip above the caption');
+           assert(shot.mouthGap>8&&shot.subFits&&shot.font>=15,'landscape captions do not hide the speaker or shrink to unreadable text');
+         }
+         assert(Math.abs(wait.artHeight-move.artHeight)<1&&Math.abs(wait.artHeight-empty)<1,'one, two or no lines do not resize the camera');
+       }
        const trip=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{
