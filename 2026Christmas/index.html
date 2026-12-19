@@ -232,6 +232,10 @@
 @keyframes home-peek{0%{transform:translateY(54px);opacity:0}52%{transform:translateY(-2px);opacity:.88}70%{transform:translateY(3px);opacity:.88}100%{transform:none;opacity:.88}}
 @keyframes home-mark{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.home-rabbit-shadow,.home-paw ellipse{animation:none}.home-rabbit-shadow{opacity:.88}}
+/* Recall details during the question without retiming the original clue shots. */
+.memory-tile{transform-box:fill-box;transform-origin:center;animation:memory-glimpse .61s var(--memory-delay) cubic-bezier(.22,.68,.28,1) both}
+@keyframes memory-glimpse{from{opacity:.22;transform:translateY(8px) scale(.93)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.memory-tile{animation:none}}
 .rabbit-listen .clue-rabbit{animation:rabbit-settle 1.22s ease-in-out both}
 .rabbit-leap .clue-rabbit{animation:rabbit-two-hop 1.68s .07s cubic-bezier(.34,.61,.44,1) both}
 .rabbit-landing-leaves{transform-box:fill-box;transform-origin:center bottom}
@@ -739,14 +743,37 @@ function groveForeground(arriving){
  '<g fill="#dfb876"><circle cx="52" cy="-34" r="3"/><circle cx="59" cy="-31" r="2"/><circle cx="112" cy="-21" r="2.6"/></g></g></g>';
  return '<g aria-hidden="true" data-grove-frame="'+(arriving?'arrival':'continuation')+'" class="'+(arriving?'grove-arrival':'')+'">'+frond(320,411,1,'left')+frond(982,405,-1,'right')+'</g>';
 }
+function rabbitEarDetails(){return '<g stroke="#674e45" stroke-width="2.5"><g transform="rotate(-13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><g transform="translate(64 -4) rotate(13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><path d="M-7 70Q-3 56 10 52Q14 45 23 48Q31 40 42 48Q56 46 67 59L71 71Q40 79-7 70Z" fill="#bba990"/><path d="M10 58q13-7 21-6m5 1q10 0 17 4" fill="none" stroke="#ddc7a6" stroke-width="1.7" opacity=".76"/></g>';}
 function rabbitHollow(mode){
  const hop=mode==='hop',preview=mode==='preview';
- const ears='<g stroke="#674e45" stroke-width="2.5"><g transform="rotate(-13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><g transform="translate(64 -4) rotate(13)"><ellipse rx="24" ry="67" fill="#b9ab93"/><ellipse cy="-7" rx="11" ry="48" fill="#e2aaa5" stroke="none"/></g><path d="M-7 70Q-3 56 10 52Q14 45 23 48Q31 40 42 48Q56 46 67 59L71 71Q40 79-7 70Z" fill="#bba990"/><path d="M10 58q13-7 21-6m5 1q10 0 17 4" fill="none" stroke="#ddc7a6" stroke-width="1.7" opacity=".76"/></g>';
+ const ears=rabbitEarDetails();
  const leaves=(x,y,s,delay)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><g class="rabbit-landing-leaves" style="--rabbit-step:'+delay+'s"><path d="M-19 6q-20-16-8-30 24 1 28 28Q6-24 26-20 36-4 13 9q26-14 36 3-14 17-41 6Q-21 26-36 13q4-10 17-7Z" fill="#6b9b7e" stroke="#537f71" stroke-width="2"/><path d="M-23 12l19 5m1 0 19-22m-17 22-13-26m19 27 25-3" stroke="#a9b898" fill="none" stroke-width="1.3" stroke-linecap="round"/></g></g>';
  const hedge='<g data-rabbit-root-set><path d="M460 355q10-49 52-52q8-41 52-31q28-36 70-8q30-28 72-1q45-14 71 21q62-9 92 41q-20 58-182 63Q544 392 460 355Z" fill="url(#rabbitNookHedge)" stroke="#3f6b62" stroke-width="3"/><path d="M488 341q49 31 125 11q106 24 208-17m-304 32q64 17 153 3m11-6q49 6 89-10" fill="none" stroke="#89a890" stroke-opacity=".66" stroke-width="2.5" stroke-linecap="round"/><path d="M616 379q21-14 37-11m85-7q27-13 42-12" fill="none" stroke="#315751" stroke-width="2"/>'+
  leaves(531,306,.79,.68)+leaves(643,283,.94,.75)+leaves(749,288,.82,1.40)+leaves(833,330,.84,1.47)+
  '<g fill="#ebca8d"><circle cx="499" cy="342" r="3"/><circle cx="508" cy="346" r="2"/><circle cx="763" cy="332" r="3"/><circle cx="754" cy="335" r="2"/><circle cx="817" cy="351" r="2.8"/></g></g>';
  return '<g data-rabbit-hollow="'+mode+'" class="'+(preview?'':hop?'rabbit-leap':'rabbit-listen')+'">'+(preview?'':clueActor(580,235,'rabbit',ears))+hedge+'</g>';
+}
+// The guessing beat recalls the three spoken details; no full animal, label or location cue.
+function rabbitMemory(){
+ const ear='<g transform="translate(-23 -4) scale(.71)">'+rabbitEarDetails()+'</g>';
+ const nose='<g stroke-linecap="round" stroke-linejoin="round"><path d="M-9 32Q-19 13-14-1Q-8-21 9-18Q26-17 30-5Q31 5 19 13Q6 19-1 23Z" fill="#f3d2ab" stroke="#987d67" stroke-width="2.4"/>'+
+  '<path d="M0 1q12-12 29-8q4 1 2 5L17 12Q10 13 0 1Z" fill="#be7a7d" stroke="#815d67" stroke-width="2.5"/><path d="M11 0q7-2 13-2M22 16q12 0 24 4M20 23q12 2 21 10" fill="none" stroke="#a58d71" stroke-width="2.2"/>'+
+  '<path d="M-27-16l-13-8m10 22-17-2" fill="none" stroke="#e4ba82" stroke-width="2" opacity=".76"/></g>';
+ const tail='<path d="M-36 12Q-52-3-39-18Q-43-33-25-40Q-12-54 4-41Q22-47 29-31Q49-26 45-9Q54 10 34 21Q31 39 13 36Q-8 50-21 36Q-40 35-36 12Z" fill="#e4d6b6" stroke="#927c66" stroke-width="3"/>'+
+  '<path d="M-31 15Q-15 23-15 34Q-4 27 8 35Q15 23 28 23Q26 16 37 8" fill="none" stroke="#b5a186" stroke-width="2.6" stroke-linecap="round"/><path d="M-27-19q5-10 14-6m3-8q8-6 18 1m-5 8q11-7 23 3" fill="none" stroke="#fff0d1" opacity=".75" stroke-width="3" stroke-linecap="round"/>';
+ const frame=(key,x,y,rotate,detail,delay)=>'<g data-memory-part="'+key+'" transform="translate('+x+' '+y+') rotate('+rotate+')">'+
+  '<g class="memory-tile" style="--memory-delay:'+delay+'s"><ellipse cx="3" cy="75" rx="61" ry="10" fill="#172e31" opacity=".46"/>'+
+  '<path d="M0-71Q40-71 62-45Q82-13 64 29Q47 61 0 68Q-47 61-64 29Q-82-13-62-45Q-40-71 0-71Z" fill="url(#memoryFrame)" stroke="#a58d63" stroke-width="3.4"/>'+
+  '<path data-memory-face d="M0-61Q34-62 55-39Q72-11 56 24Q38 54 0 58Q-38 54-56 24Q-72-11-55-39Q-34-62 0-61Z" fill="url(#memoryGlass)" stroke="#d6ba88" stroke-opacity=".68" stroke-width="1.8"/>'+
+  '<path d="M-50-40Q-41-50-26-54M28 49q21-9 29-22" fill="none" stroke="#ead8ab" stroke-width="2.1" stroke-linecap="round" opacity=".7"/>'+
+  '<path d="M0-70l4 5-4 5-4-5ZM0 57l4 5-4 5-4-5Z" fill="#e2c386"/>'+detail+'</g></g>';
+ const arcs='<path d="M425 253Q469 232 517 250q85 43 146-22q74 43 143 27q64-9 107-47" fill="none" stroke="#a38d62" opacity=".72" stroke-width="3"/>'+
+  '<path d="M418 269Q481 243 530 263m53-5 62-11m76 10 57 8m67-10 47-20" fill="none" stroke="#e0c289" stroke-opacity=".48" stroke-width="2" stroke-linecap="round"/>';
+ return '<g data-rabbit-memory aria-hidden="true"><defs><linearGradient id="memoryFrame" x2=".34" y2="1"><stop stop-color="#76917c"/><stop offset="1" stop-color="#355c57"/></linearGradient>'+
+  '<radialGradient id="memoryGlass"><stop stop-color="#c3b896"/><stop offset=".74" stop-color="#819987"/><stop offset="1" stop-color="#5a7d72"/></radialGradient>'+
+  '<radialGradient id="memoryHaze"><stop stop-color="#dfc187" stop-opacity=".35"/><stop offset="1" stop-color="#d9bf89" stop-opacity="0"/></radialGradient></defs>'+
+  '<ellipse cx="668" cy="200" rx="286" ry="163" fill="url(#memoryHaze)"/>'+arcs+
+  frame('ears',504,188,-7,ear,.04)+frame('nose',655,153,0,nose,.26)+frame('tail',806,184,7,tail,.46)+'</g>';
 }
 function dispatchScene(){
  const rack='<defs><linearGradient id="dispatch-card" x2=".22" y2="1"><stop stop-color="#344f59"/><stop offset="1" stop-color="#1b3543"/></linearGradient><radialGradient id="dispatch-light"><stop stop-color="#efcf8b" stop-opacity=".36"/><stop offset="1" stop-color="#efcf8b" stop-opacity="0"/></radialGradient></defs><ellipse cx="633" cy="227" rx="328" ry="181" fill="url(#dispatch-light)"/>'+
@@ -824,6 +851,7 @@ if(inLift)b+=liftScene(scene==="up");
 if(groveScene)b+=rabbitHollow(groveArrival?"preview":pose==="cheer"?"hop":"listen")+groveForeground(groveArrival);
 if(scene==="castle")b+=castleScene(pose);
 if(leavingRabbit)b+=rabbitDeparture();
+if(part===2&&scene==="forest"&&pose==="think")b+=rabbitMemory();
 if(scene==="web"||scene==="webKids"){
  b+=parkLandmarkFrame(false,scene==="web"&&pose==="shock");
  if(scene==="web"&&pose==="cheer")b+=parkScaleCue();

@@ -565,6 +565,22 @@ async function test(browser,options,label){
        });
        assert.deepEqual(castleCues,[[1,null,null],[0,"roof","translate(182 61)"],[0,"side","translate(305 150)"],[0,"base","translate(178 226)"]]
          .map(([motion,focus,focusAnchor])=>({stable:true,anchor:"translate(466 71)",motion,focus,focusAnchor,extraText:0})));
+       const rabbitRecall=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           const render=(scene,pose,part=2)=>{host.innerHTML=draw(scene,pose,true,part);return host.querySelector('[data-rabbit-memory]');};
+           const scoped=[render('forest','shock'),render('house','point'),render('ears','search'),render('castle','search'),render('forest','wave'),render('forest','think',3)].every(e=>!e);
+           const scene=render('forest','think'),cards=[...scene.querySelectorAll('[data-memory-part]')];
+           const timelines=cards.map(e=>e.querySelector('.memory-tile').getAnimations()[0]);
+           const view=t=>{timelines.forEach(a=>{a.pause();a.currentTime=t;});return cards.map(e=>Number(getComputedStyle(e.firstElementChild).opacity));};
+           const before=view(280),after=view(1250);
+           const dates=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[2].shots;
+           return {scoped,keys:cards.map(e=>e.dataset.memoryPart),staged:before[0]>before[1]&&before[1]>before[2],after,
+             fits:timelines.every(a=>a.effect.getComputedTiming().endTime<=1000*(dates[9].start-dates[8].start)-800),
+             plates:cards.every(e=>e.querySelector('[data-memory-face]')),text:scene.querySelectorAll('text').length};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(rabbitRecall,{scoped:true,keys:['ears','nose','tail'],staged:true,after:[1,1,1],fits:true,plates:true,text:0});
        const rabbitDeparture=await page.evaluate(()=>{
          const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
          try{
