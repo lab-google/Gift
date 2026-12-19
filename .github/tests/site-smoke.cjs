@@ -684,6 +684,23 @@ async function test(browser,options,label){
          }finally{host.remove();}
        });
        assert.deepEqual(webSize,[null,{keys:['height','width'],before:[1,1],both:[0,0],delays:[0,350],text:0,people:2},null,null,null]);
+       const parkInspectionStudy=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           host.innerHTML=draw('web','search',true,3);
+           const insert=host.querySelector('[data-web-inspection]'),inside=insert.querySelector('[data-inspection-ropes]');
+           const landscape=host.querySelector('.park-landmark > g'),glass=insert.querySelector('.web-inspection-glass');
+           const animation=glass.getAnimations()[0];animation.pause();animation.currentTime=0;
+           const early=Number(getComputedStyle(glass).opacity),before=glass.getBoundingClientRect().width;
+           animation.currentTime=880;
+           const settled=Number(getComputedStyle(glass).opacity),after=glass.getBoundingClientRect().width;
+           const exact=inside.innerHTML===landscape.outerHTML;
+           const safe=insert.getAttribute('aria-hidden')==='true'&&insert.getAttribute('pointer-events')==='none'&&insert.querySelectorAll('text').length===0;
+           const scoped=[['web','shock',3],['web','cheer',3],['webKids','cheer',3],['map','book',3],['clue','think',3],['web','search',2]].every(([scene,pose,part])=>!draw(scene,pose,true,part).includes('data-web-inspection'));
+           return {exact,safe,scoped,early,settled,widen:after>before};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(parkInspectionStudy,{exact:true,safe:true,scoped:true,early:.2,settled:1,widen:true});
        const parkContinuity=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          const shots=[['web','shock'],['web','search'],['webKids','cheer'],['clue','idle'],['clue','think'],['clue','wave']];

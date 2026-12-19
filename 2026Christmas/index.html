@@ -179,6 +179,13 @@
  .fairy-landing h2{font-size:clamp(20px,4vw,28px)}
 }
 
+/* One optical insert on the reassuring line. The park beyond the glass stays still. */
+.web-inspection-glass{transform-box:fill-box;transform-origin:center;animation:web-inspect-arrive .88s cubic-bezier(.2,.68,.28,1) both}
+.web-inspection-shine{opacity:.68;animation:web-inspect-polish .69s .17s ease-out both}
+@keyframes web-inspect-arrive{from{transform:translate(-13px,4px) scale(.91);opacity:.2}to{transform:none;opacity:1}}
+@keyframes web-inspect-polish{from{opacity:.14}to{opacity:.68}}
+@media(prefers-reduced-motion:reduce){.web-inspection-glass,.web-inspection-shine{animation:none}}
+
 /* Only the story introduces the landmark; reference views use a fixed, caption-safe camera. */
 .park-entrance .park-landmark{animation:park-arrive .92s cubic-bezier(.22,.7,.24,1) both}
 @keyframes park-arrive{from{transform:translateY(10px);opacity:.65}to{transform:none;opacity:1}}
@@ -469,6 +476,24 @@ function parkScaleCue(){
  const height='<g data-web-size-mode="height">'+line('M418 312h23m-11 0V88m-12 0h23',0)+person(474,315,false)+'</g>';
  const width='<g data-web-size-mode="width">'+line('M462 316v17h354v-17',.35)+person(723,309,true)+'</g>';
  return '<g data-web-size aria-hidden="true">'+height+width+'</g>';
+}
+// Reuse only the ropes and frame that are already in the picture. The optical
+// insert never adds an occupant, a target marker, or anything to the reference map.
+function parkInspection(){
+ const x=630,y=187,r=107;
+ const circle=(rad,style)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" '+style+'/>';
+ const defs='<defs><clipPath id="webInspectionGlass">'+circle(r-4,'')+'</clipPath>'+
+ '<radialGradient id="webInspectionTint"><stop stop-color="#f8e7b7"/><stop offset=".62" stop-color="#dae5bf"/><stop offset="1" stop-color="#90b6a3"/></radialGradient></defs>';
+ const zoom='translate('+x+' '+y+') scale(1.34) translate('+(-x)+' '+(-y)+')';
+ const fine='<g clip-path="url(#webInspectionGlass)">'+circle(r,'fill="url(#webInspectionTint)"')+
+ '<g transform="'+zoom+'"><g data-inspection-ropes transform="'+parkStoryFrame+'">'+parkLandmark()+'</g></g>'+
+ '<path class="web-inspection-shine" d="M549 157q19-47 70-56m75 166q-16 13-34 14" fill="none" stroke="#fff6d4" stroke-width="5" stroke-linecap="round"/></g>';
+ return '<g data-web-inspection aria-hidden="true" pointer-events="none">'+defs+
+ '<g class="web-inspection-glass"><ellipse cx="635" cy="197" rx="114" ry="110" fill="#132d37" opacity=".39"/>'+
+ circle(r+5,'fill="#40565a" stroke="#665f4a" stroke-width="2"')+fine+
+ circle(r+1,'data-inspection-disc fill="none" stroke="#ead7a0" stroke-width="5"')+
+ circle(r-3,'fill="none" stroke="#3f6465" stroke-width="2" stroke-opacity=".58"')+
+ '<path d="M535 142q31-60 105-64M714 253q-20 27-49 36" fill="none" stroke="#fff0c0" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></g></g>';
 }
 function parkReferenceArt(){return parkLandscape()+parkLandmarkFrame(true);}
 function parkReference(){return svg(parkReferenceArt());}
@@ -935,6 +960,7 @@ if(part===2&&scene==="forest"&&pose==="think")b+=rabbitMemory();
 if(scene==="web"||scene==="webKids"){
  b+=parkLandmarkFrame(false,scene==="web"&&pose==="shock");
  if(scene==="web"&&pose==="cheer")b+=parkScaleCue();
+ if(part===3&&scene==="web"&&pose==="search")b+=parkInspection();
  if(scene==="webKids")b+=parkClimb();
 }
 if(scene==="map")b+=clueActor(...parkPaperAnchor,'map',landmarkSketch());
