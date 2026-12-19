@@ -91,6 +91,13 @@
 @keyframes award-lettering{from{opacity:0}to{opacity:1}}
 @keyframes award-stamp{0%{opacity:0;transform:scale(1.25)}50%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.award-intro .award-card,.award-unveiled .award-title,.award-unveiled .award-seal{animation:none}}
+/* The certificate keeps a physical endpoint during Santa's thank-you.
+   Its final placement is the undecorated default for reduced motion. */
+.keepsake-folio{transform-box:view-box;transform-origin:0 0;animation:keepsake-place .92s cubic-bezier(.23,.72,.25,1) both}
+.keepsake-rest-light{opacity:.66;animation:keepsake-rest .68s .29s ease-out both}
+@keyframes keepsake-place{from{transform:translate(-127.143px,-62.857px) scale(1.42857)}to{transform:none}}
+@keyframes keepsake-rest{from{opacity:.22}to{opacity:.66}}
+@media(prefers-reduced-motion:reduce){.keepsake-folio,.keepsake-rest-light{animation:none}}
 
 /* Stable stair treads, separate foot-space actor motion, and a settled final pose. */
 .stair-actor{animation:stair-climb 3.82s cubic-bezier(.28,.48,.63,1) both}
@@ -718,12 +725,28 @@ function liftScene(travelling){
  const car='<rect x="38" y="22" width="125" height="70" rx="7" fill="#192c3d" opacity=".45"/><rect x="33" y="18" width="125" height="71" rx="8" fill="#ddbd83" stroke="#714f37" stroke-width="2.5"/><rect x="43" y="28" width="48" height="51" rx="4" fill="#5f8998"/><rect x="99" y="28" width="49" height="51" rx="4" fill="#42667d"/><path d="M48 33H86M104 33H143" stroke="#a8c9c4" stroke-width="1.5"/><path d="M95 25V83" stroke="#8d6239" stroke-width="2"/><circle cx="85" cy="58" r="3" fill="#ffe7aa"/><circle cx="104" cy="58" r="3" fill="#ffe7aa"/><path d="M41 85H150" stroke="#9a7651" stroke-width="2"/>';
  return '<g data-lift transform="translate(513 54)" class="'+(travelling?'lift-travel':'lift-wait')+'">'+details+'<g class="lift-cabin">'+car+'</g></g>';
 }
+function awardPaper(){return '<rect x="6" y="8" width="467" height="225" rx="17" fill="#152a36" opacity=".30"/><rect width="467" height="225" rx="17" fill="#fff0c9" stroke="#b57b40" stroke-width="5"/><rect x="11" y="11" width="445" height="203" rx="10" fill="none" stroke="#dbb576" stroke-width="2"/><path d="M23 48V25H47M420 25H444V48M23 177V200H47M420 200H444V177" stroke="#af7646" stroke-width="3" fill="none"/><path d="M56 57H411M56 181H324" fill="none" stroke="#dfbb7d" stroke-width="2"/>';}
+function awardSealArt(){return '<path d="M-11 7L-18 33l13-5 6 8 6-18 9 12 3-25Z" fill="#a6443c"/><circle r="25" fill="#dfad4a" stroke="#a66b31" stroke-width="3"/><circle r="20" fill="none" stroke="#f9db91" stroke-width="2"/><path d="M0-13l3.8 8 8.7 1.4-6.3 6.2 1.6 8.6L0 7.4l-7.8 4.2 1.6-8.6-6.3-6.2 8.7-1.4Z" fill="#fff1ba"/>';}
 function awardScene(revealed){
- const card='<rect x="6" y="8" width="467" height="225" rx="17" fill="#152a36" opacity=".30"/><rect width="467" height="225" rx="17" fill="#fff0c9" stroke="#b57b40" stroke-width="5"/><rect x="11" y="11" width="445" height="203" rx="10" fill="none" stroke="#dbb576" stroke-width="2"/><path d="M23 48V25H47M420 25H444V48M23 177V200H47M420 200H444V177" stroke="#af7646" stroke-width="3" fill="none"/><path d="M56 57H411M56 181H324" fill="none" stroke="#dfbb7d" stroke-width="2"/><text x="234" y="43" text-anchor="middle" fill="#765030" font-size="24">聖誕老人親自頒發</text><text x="234" y="155" text-anchor="middle" fill="#765030" font-size="30">'+name+'</text>';
+ const card=awardPaper()+'<text x="234" y="43" text-anchor="middle" fill="#765030" font-size="24">聖誕老人親自頒發</text><text x="234" y="155" text-anchor="middle" fill="#765030" font-size="30">'+name+'</text>';
  const plaque='<path d="M83 108H384M128 116H340" fill="none" stroke="#af8053" opacity=".3" stroke-width="3" stroke-linecap="round"/>';
  const inscription='<text class="award-title" x="234" y="113" text-anchor="middle" fill="#4e3526" font-size="44" font-weight="bold">聖誕小勇士</text>';
- const frame='<g transform="translate(368 175)"><circle r="28" fill="none" stroke="#b78351" stroke-width="2" stroke-dasharray="2 4"/>'+(revealed?'<g class="award-seal"><path d="M-11 7L-18 33l13-5 6 8 6-18 9 12 3-25Z" fill="#a6443c"/><circle r="25" fill="#dfad4a" stroke="#a66b31" stroke-width="3"/><circle r="20" fill="none" stroke="#f9db91" stroke-width="2"/><path d="M0-13l3.8 8 8.7 1.4-6.3 6.2 1.6 8.6L0 7.4l-7.8 4.2 1.6-8.6-6.3-6.2 8.7-1.4Z" fill="#fff1ba"/></g>':'')+'</g>';
+ const frame='<g transform="translate(368 175)"><circle r="28" fill="none" stroke="#b78351" stroke-width="2" stroke-dasharray="2 4"/>'+(revealed?'<g class="award-seal">'+awardSealArt()+'</g>':'')+'</g>';
  return '<g data-award transform="translate(386 87)" class="'+(revealed?'award-unveiled':'award-intro')+'"><g class="award-card">'+card+(revealed?inscription:plaque)+frame+'</g></g>';
+}
+function awardKeepsake(){
+ const stand='<ellipse class="keepsake-rest-light" cx="634" cy="343" rx="159" ry="27" fill="url(#reward-warm)"/><ellipse cx="640" cy="350" rx="127" ry="13" fill="#162a35" opacity=".43"/>'+
+ '<g stroke="#655445" stroke-width="2.3" stroke-linejoin="round"><path d="M486 308l-11 32q8 6 19 0l19-30m254-2 16 32q-9 6-19 0l-24-30" fill="#6b6550"/><path d="M479 289H793l15 12H465Z" fill="#a18b64"/><path d="M465 301h343l-7 13H473Z" fill="#796d54"/></g>'+
+ '<path d="M482 299h311m-309 8h309" stroke="#d3b382" stroke-width="1.8" stroke-opacity=".8" stroke-linecap="round"/>';
+ const sleeve='<defs><linearGradient id="keepsakeLinen" x2=".75" y2="1"><stop stop-color="#688273"/><stop offset="1" stop-color="#395e58"/></linearGradient></defs>'+
+ '<path d="M14 20q0-8 10-8h414q13 0 13 12v181q0 9-11 9H23q-9 0-9-9Z" fill="url(#keepsakeLinen)" stroke="#ad9160" stroke-width="2.4"/>'+
+ '<path d="M24 34v-8h17m382 0h16v10m-415 155v11h15m384 0h16v-11" fill="none" stroke="#e4ca92" stroke-width="2.8" stroke-linecap="round"/>'+
+ '<path d="M21 94Q128 134 229 145Q344 131 445 94L445 130Q337 159 228 164Q122 156 22 127Z" fill="#734e52" stroke="#935f5a" stroke-width="2"/>'+
+ '<path d="M23 100Q122 136 228 150Q345 134 443 101M29 126Q135 157 229 162Q338 154 437 127" fill="none" stroke="#e0a88a" stroke-width="2" stroke-opacity=".86"/>'+
+ '<g transform="translate(368 160)" data-keepsake-seal>'+awardSealArt()+'</g>';
+ return '<g data-award-keepsake aria-hidden="true" pointer-events="none">'+stand+
+ '<g transform="translate(475 131) scale(.7)"><g class="keepsake-folio">'+awardPaper()+sleeve+
+ '<rect data-keepsake-face width="467" height="225" rx="17" fill="none"/></g></g></g>';
 }
 function stairScene(talking){
  const treads=Array.from({length:7},(_,i)=>{
@@ -965,6 +988,7 @@ if(scene==="web"||scene==="webKids"){
 }
 if(scene==="map")b+=clueActor(...parkPaperAnchor,'map',landmarkSketch());
 if(scene==="award")b+=awardScene(pose==="cheer");
+if(part===4&&scene==="party"&&pose==="heart")b+=awardKeepsake();
 if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':leavingRabbit?' data-departure-guide':onRoof?' data-rooftop-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
 function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}

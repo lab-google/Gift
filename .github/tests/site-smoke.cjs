@@ -534,6 +534,24 @@ async function test(browser,options,label){
          }finally{test.remove();}
        });
        assert.deepEqual(award,{words:"聖誕小勇士",same:true,endingBadge:"冒險結局",shownEarly:false,beforeTop:[0,0],settled:[1,1],staticCard:true,introFits:true,revealFits:true});
+       const keepsake=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           host.innerHTML=draw('award','cheer',true,4);
+           const paper=host.querySelector('[data-award] .award-card rect').outerHTML,seal=host.querySelector('.award-seal').innerHTML;
+           host.innerHTML=draw('party','heart',true,4);
+           const prop=host.querySelector('[data-award-keepsake]'),folio=prop.querySelector('.keepsake-folio'),face=prop.querySelector('[data-keepsake-face]');
+           const motion=folio.getAnimations()[0];
+           motion.pause();motion.currentTime=0;const a=face.getBoundingClientRect();
+           motion.currentTime=920;const b=face.getBoundingClientRect();
+           const from=folio.getScreenCTM();
+           const copies=prop.querySelector('[data-keepsake-seal]').innerHTML===seal&&folio.querySelector('rect').outerHTML===paper;
+           const matches=prop.getAttribute('aria-hidden')==='true'&&prop.getAttribute('pointer-events')==='none'&&prop.querySelectorAll('text').length===0;
+           const scoped=[['award','cheer',4],['party','thumb',4],['party','heart',2],['sleigh','wave',4]].every(x=>!draw(x[0],x[1],true,x[2]).includes('data-award-keepsake'));
+           return {copies,matches,scoped,settles:b.width<a.width*.72&&b.left>a.left&&b.top>a.top,finalScale:from.a>0};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(keepsake,{copies:true,matches:true,scoped:true,settles:true,finalScale:true});
        const climb=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{
