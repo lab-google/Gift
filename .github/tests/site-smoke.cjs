@@ -651,6 +651,23 @@ async function test(browser,options,label){
          }finally{host.remove();}
        });
        assert.deepEqual(rabbitDeparture,{only:true,guide:"translate(80 171) scale(1.12)",stable:true,cues:0,replay:0,lights:4,nearToFar:true,wave:true,reached:[1,1,1,1],art:1});
+       const rabbitSendoff=await page.evaluate(()=>{
+         const root=document.createElement('div');root.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(root);
+         try{
+           root.innerHTML='<div class="end"></div><div class="fixture"></div>';
+           const visual=root.querySelector('.fixture'),panel=root.querySelector('.end');
+           visual.innerHTML=draw('forest','wave',true,2);
+           const frame=visual.querySelector('svg'),before=frame.innerHTML,firstLantern=frame.querySelector('.departure-light').innerHTML;
+           panel.innerHTML=prepareRabbitSendoff(visual,panel);
+           const badge=panel.querySelector('[data-fairy-claim]'),glow=badge.querySelector('.sendoff-halo'),motion=glow.getAnimations()[0];
+           const sample=ms=>{motion.pause();motion.currentTime=ms;return Number(getComputedStyle(glow).opacity);};
+           return {sceneStayed:frame===visual.querySelector('svg')&&frame.innerHTML===before,marked:frame.hasAttribute('data-fairy-sendoff'),
+             panel:panel.classList.contains('fairy-landing'),sameLantern:firstLantern.endsWith(badge.querySelector('g').innerHTML),
+             decorative:badge.getAttribute('aria-hidden')==='true'&&badge.getAttribute('focusable')==='false',
+             early:sample(0),settled:sample(760)};
+         }finally{root.remove();}
+       });
+       assert.deepEqual(rabbitSendoff,{sceneStayed:true,marked:true,panel:true,sameLantern:true,decorative:true,early:.32,settled:.92});
        const webSize=await page.evaluate(()=>{
          const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
          try{
