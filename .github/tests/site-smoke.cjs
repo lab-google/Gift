@@ -565,6 +565,26 @@ async function test(browser,options,label){
          }finally{test.remove();}
        });
        assert.deepEqual(climb,{initial:[0,0],arrival:[396,-156],treads:7,fits:true,caption:"聖誕小勇士！"});
+       const stairLayers=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           host.innerHTML=draw('stairs','walk',true,1);
+           const layer=host.querySelector('[data-stair-air]'),treads=host.querySelector('[data-stairs]');
+           const read=()=>['.stair-air-far','.stair-air-near'].map(s=>layer.querySelector(s).getScreenCTM().e);
+           const motions=layer.getAnimations({subtree:true});
+           for(const m of motions){m.pause();m.currentTime=0;}
+           const before=read();
+           for(const m of motions)m.currentTime=2600;
+           const after=read();
+           const known=document.createElement('div');known.innerHTML=svg(stairScene(true));
+           const sameTreads=treads.outerHTML===known.querySelector('[data-stairs]').outerHTML;
+           const attached=treads.previousElementSibling===layer&&layer.querySelectorAll('[data-stair-spine]').length===1;
+           const safe=layer.getAttribute('aria-hidden')==='true'&&layer.getAttribute('pointer-events')==='none'&&!layer.querySelector('text');
+           const scoped=[['stairs','walk',2],['cloud','shock',1],['door','search',1],['lift','walk',1],['up','cheer',1]].every(args=>!draw(args[0],args[1],true,args[2]).includes('data-stair-air'));
+           return {motion:motions.length,opposite:after[0]>before[0]&&after[1]<before[1],sameTreads,attached,safe,scoped};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(stairLayers,{motion:2,opposite:true,sameTreads:true,attached:true,safe:true,scoped:true});
        const skyGift=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{

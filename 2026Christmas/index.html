@@ -117,6 +117,13 @@
  .stair-actor{transform:translate(396px,-156px)}
 }
 
+/* Two planes of air under the same staircase. The walking rig is independent. */
+.stair-air-far{animation:stair-air-recede 2.25s cubic-bezier(.19,.63,.28,1) both}
+.stair-air-near{animation:stair-air-drift 2.52s cubic-bezier(.19,.63,.28,1) both}
+@keyframes stair-air-recede{from{transform:translateX(-8px)}to{transform:none}}
+@keyframes stair-air-drift{from{transform:translateX(24px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.stair-air-far,.stair-air-near{animation:none}}
+
 /* The view opens ahead of the finished lift; the gift never joins the camera movement. */
 .rooftop-airwash{animation:rooftop-breath 1.04s cubic-bezier(.18,.64,.28,1) both}
 .rooftop-wisp{animation:rooftop-wind 1.16s .13s ease-out both}
@@ -748,6 +755,18 @@ function awardKeepsake(){
  '<g transform="translate(475 131) scale(.7)"><g class="keepsake-folio">'+awardPaper()+sleeve+
  '<rect data-keepsake-face width="467" height="225" rx="17" fill="none"/></g></g></g>';
 }
+// These are layers beneath the original joined treads, not destination marks.
+function stairAir(){
+ const far='<g class="stair-air-far"><path d="M-30 325Q69 281 189 302Q216 279 270 287Q347 275 413 301Q505 277 582 299Q656 276 734 295Q832 274 981 317L981 361Q851 331 726 350Q642 330 582 350Q492 330 410 353Q326 345 238 355Q135 329-30 367Z" fill="#d8e4da" opacity=".44"/><path d="M35 342q97-12 160 3m661-18q44-8 112 7M154 331q71-17 147 1" fill="none" stroke="#e7eee0" stroke-width="5" stroke-opacity=".32" stroke-linecap="round"/></g>';
+ const support='<defs><linearGradient id="stairSideMat" x2=".74" y2="1"><stop stop-color="#75949a"/><stop offset=".61" stop-color="#4f7582"/><stop offset="1" stop-color="#385468"/></linearGradient><radialGradient id="stairFloorWarm"><stop stop-color="#ffe6a2" stop-opacity=".52"/><stop offset="1" stop-color="#ffe6a2" stop-opacity="0"/></radialGradient></defs>'+
+ '<path d="M397 379L811 211Q820 214 824 220L816 242 425 415 405 410Z" fill="#274858" opacity=".30"/>'+
+ '<path data-stair-spine d="M414 371L811 214l11 4-10 18-391 164-13-7Z" fill="url(#stairSideMat)" stroke="#486b7c" stroke-width="3.4" stroke-linejoin="round"/>'+
+ '<path d="M418 385L815 222m-397 169 373-155" fill="none" stroke="#bfc3a6" stroke-width="2.4" stroke-linecap="round" opacity=".66"/>'+
+ '<path d="M477 366l24-10m92-36 21-9m68-28 21-9m45-18 20-8" fill="none" stroke="#e4d6a2" stroke-width="2.1" opacity=".79" stroke-linecap="round"/>'+
+ '<ellipse cx="789" cy="204" rx="82" ry="51" fill="url(#stairFloorWarm)" opacity=".56"/>';
+ const near='<g class="stair-air-near" fill="#d8e8e6"><path d="M-28 443Q89 418 180 429Q206 416 252 422Q303 397 355 421Q397 412 447 435Q383 441 326 441Q205 472 128 451Q53 466-28 455Z" opacity=".67"/><path d="M524 392Q645 376 699 377Q767 354 806 372Q894 352 982 367v28q-74-11-132 5-105-9-169 7-92-13-157 4Z" opacity=".52"/><path d="M43 439q56-8 104-1m581-50q73-18 176-13" fill="none" stroke="#f2f0dc" stroke-width="4" stroke-linecap="round" opacity=".44"/></g>';
+ return '<g data-stair-air aria-hidden="true" pointer-events="none">'+far+support+near+'</g>';
+}
 function stairScene(talking){
  const treads=Array.from({length:7},(_,i)=>{
    const x=284+i*66,y=350-i*26;
@@ -973,7 +992,7 @@ if(scene==="tracks")b+=snowTrail();
 if(scene==="three")b+=dispatchScene();
 if(scene.startsWith("letter")){let mode=scene==="letterFly"?"fly":scene==="letterOpen"?"open":scene==="letterPaper"?"paper":"closed";if(mode==="paper")b+='<circle cx="615" cy="210" r="160" fill="url(#glow)"/>';b+=envelope(450,165,330,colors[part-1],mode,String(part))}
 if(scene==="cloud")b+=skyGiftScene(pose==="shock");
-if(scene==="stairs")b+=stairScene(talking);
+if(scene==="stairs")b+=(part===1?stairAir():"")+stairScene(talking);
 if(["door","lock","year","month"].includes(scene))b+=frostDoor(scene,pose);
 if(inLift)b+=liftScene(scene==="up");
 if(groveScene)b+=rabbitHollow(groveArrival?"preview":pose==="cheer"?"hop":"listen")+groveForeground(groveArrival);
