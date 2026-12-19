@@ -510,6 +510,26 @@ async function test(browser,options,label){
        });
        assert.deepEqual(castleCues,[[1,null,null],[0,"roof","translate(182 61)"],[0,"side","translate(305 150)"],[0,"base","translate(178 226)"]]
          .map(([motion,focus,focusAnchor])=>({stable:true,anchor:"translate(466 71)",motion,focus,focusAnchor,extraText:0})));
+       const rabbitDeparture=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           const render=(scene,pose,part=2)=>{host.innerHTML=draw(scene,pose,true,part);return host.querySelector('[data-rabbit-departure]');};
+           render('castle','think');
+           const known=host.querySelector('[data-castle]');
+           const expected=[known.getAttribute('transform'),known.querySelector('.castle-body').innerHTML];
+           const only=[render('forest','shock'),render('forest','think'),render('forest','wave',3)].every(x=>!x);
+           const shot=render('forest','wave'),castle=shot.querySelector('[data-castle]'),body=castle.querySelector('.castle-body');
+           const guide=host.querySelector('[data-departure-guide]');
+           const lights=[...shot.querySelectorAll('.departure-light')],animations=lights.map(e=>e.getAnimations()[0]);
+           const sample=ms=>{animations.forEach(a=>{a.pause();a.currentTime=ms;});return lights.map(e=>Number(getComputedStyle(e).opacity));};
+           const early=sample(500),reached=sample(1500);
+           const nearToFar=lights.map(e=>e.parentElement).every((e,i,all)=>!i||e.getCTM().e>all[i-1].getCTM().e);
+           return {only,guide:guide.getAttribute("transform"),stable:expected[0]===castle.getAttribute('transform')&&expected[1]===body.innerHTML,
+             cues:castle.querySelectorAll('[data-castle-focus],text').length,replay:body.getAnimations().length,
+             lights:lights.length,nearToFar,wave:early.every((n,i)=>!i||early[i-1]>n),reached,art:shot.querySelectorAll('[data-departure-path]').length};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(rabbitDeparture,{only:true,guide:"translate(80 171) scale(1.12)",stable:true,cues:0,replay:0,lights:4,nearToFar:true,wave:true,reached:[1,1,1,1],art:1});
        const webSize=await page.evaluate(()=>{
          const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
          try{

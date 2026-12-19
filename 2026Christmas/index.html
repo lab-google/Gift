@@ -128,6 +128,9 @@
 @keyframes castle-arrive{from{transform:translateY(11px) scale(.98)}to{transform:none}}
 @keyframes castle-inspect{from{opacity:.22;transform:scale(.81)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.castle-arrival .castle-body,.castle-cue-light{animation:none}}
+.departure-light{animation:departure-warm .72s var(--departure-delay) ease-out both}
+@keyframes departure-warm{from{opacity:.12}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.departure-light{animation:none}}
 
 /* Only the story introduces the landmark; reference views use a fixed, caption-safe camera. */
 .park-entrance .park-landmark{animation:park-arrive .92s cubic-bezier(.22,.7,.24,1) both}
@@ -397,6 +400,23 @@ function castleScene(pose){
  const ground='<ellipse cx="170" cy="237" rx="167" ry="17" fill="#18343a" opacity=".5"/><path d="M15 214Q34 204 68 207L279 206Q313 206 337 221l-11 20H17L5 228Z" fill="#6e7e77" stroke="#446065" stroke-width="3"/><path d="M16 219l50 4 96-2 70 2 96-3m-266 9h60m119 0h39" stroke="#a7aaa0" stroke-opacity=".83" stroke-width="2.5" fill="none"/><path d="M10 224q13-5 28-5l-5 8-21 3m286-11q16-6 36 2l-10 7-23 3" fill="#acc0ac"/>';
  const light=zone?'<g data-castle-focus="'+zone[0]+'" transform="translate('+zone[1]+' '+zone[2]+')"><g class="castle-cue-light"><ellipse rx="'+zone[3]+'" ry="'+zone[4]+'" fill="url(#rabbitCastleLight)"/><path d="M-10-8l2.7 6.2 6.3 2.8-6.3 2.6-2.7 6.4-2.7-6.4-6.3-2.6 6.3-2.8Z" fill="#ffe4a0"/><path d="M22-12l1.4 3.5 3.6 1.5-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.5Z" fill="#fff1b9"/></g></g>':'';
  return '<g data-castle class="'+(pose==="search"?'castle-arrival':'castle-hold')+'" transform="translate(466 71)">'+gradients+clearing+'<g class="castle-body">'+ground+hall+tower(3)+tower(249)+'</g>'+light+'</g>';
+}
+// Let the last rabbit cue leave the same landmark in view. The little lights
+// suggest a quiet approach, but never point at a hiding place or depict a gift.
+function rabbitDeparture(){
+ const route="M344 386C397 369 408 327 468 349C523 369 569 345 608 332C645 320 667 326 705 321";
+ const lights=[[391,358,1.05],[459,336,.91],[526,341,.78],[593,326,.65]].map(([x,y,size],i)=>
+  '<g data-departure-light transform="translate('+x+' '+y+') scale('+size+')"><ellipse cy="12" rx="21" ry="5" fill="#314f45" opacity=".65"/>'+
+  '<g class="departure-light" style="--departure-delay:'+i*.22+'s"><ellipse cy="-1" rx="35" ry="25" fill="url(#quietApproachGlow)"/>'+
+  '<path d="M-4 2v-9l4-3 4 3v9Z" fill="#ffe6a4"/>'+
+  '<path d="M-6-6L0-11l6 5M-6 2h12m-6-9v8" fill="none" stroke="#b48957" stroke-width="1.9" stroke-linecap="round"/></g></g>').join("");
+ return '<g data-rabbit-departure aria-hidden="true"><defs>'+
+  '<radialGradient id="quietApproachGlow"><stop stop-color="#ffd38b" stop-opacity=".58"/><stop offset="1" stop-color="#ffd38b" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="quietApproachPath" gradientUnits="userSpaceOnUse" x1="344" y1="385" x2="705" y2="321"><stop stop-color="#576f62"/><stop offset=".45" stop-color="#a3a88a"/><stop offset="1" stop-color="#7d9579" stop-opacity="0"/></linearGradient></defs>'+
+  '<path data-departure-path d="'+route+'" fill="none" stroke="#32544c" stroke-width="31" stroke-opacity=".56" stroke-linecap="round"/>'+
+  '<path d="'+route+'" fill="none" stroke="url(#quietApproachPath)" stroke-width="22" stroke-linecap="round"/>'+
+  '<path d="M367 375q19-10 26-21m24-7q21-18 38-9m62 20 19-2m35-9 23-8" fill="none" stroke="#d0c49b" stroke-width="1.9" stroke-opacity=".59" stroke-linecap="round"/>'+
+  '<g data-departure-castle>'+castleScene("departure")+'</g>'+lights+'</g>';
 }
 // One stage rig across all three opening cuts. Land and cloud groups move behind it.
 const flightLayout=Object.freeze({
@@ -697,7 +717,7 @@ function snowTrail(){
  '<path d="'+toes+'" fill="#f5f2d9" transform="translate(0 2.5)"/><path d="'+toes+'" fill="#547782"/><path d="M-3-10Q-7-10-9-3M5-10q4 1 5 7" fill="none" stroke="#355461" stroke-width="2" stroke-linecap="round"/><path d="M-10 14l-3 2m21-2 2 2" fill="none" stroke="#7e9e9f" stroke-width="2.5" stroke-linecap="round"/></g></g>').join('');
  return '<g data-reindeer-trail>'+terrain+track+'</g>';
 }
-function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene?171:220,scale=1.12;
+function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",leavingRabbit=part===2&&scene==="forest"&&pose==="wave",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene||leavingRabbit?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
 if(scene==="night"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(scene==="tracks")b+=snowTrail();
@@ -709,6 +729,7 @@ if(["door","lock","year","month"].includes(scene))b+=frostDoor(scene,pose);
 if(inLift)b+=liftScene(scene==="up");
 if(groveScene)b+=rabbitHollow(groveArrival?"preview":pose==="cheer"?"hop":"listen")+groveForeground(groveArrival);
 if(scene==="castle")b+=castleScene(pose);
+if(leavingRabbit)b+=rabbitDeparture();
 if(scene==="web"||scene==="webKids"){
  b+=parkLandmarkFrame(false,scene==="web"&&pose==="shock");
  if(scene==="web"&&pose==="cheer")b+=parkScaleCue();
@@ -716,7 +737,7 @@ if(scene==="web"||scene==="webKids"){
 }
 if(scene==="map")b+=clueActor(459,70,'map',landmarkSketch());
 if(scene==="award")b+=awardScene(pose==="cheer");
-if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
+if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':leavingRabbit?' data-departure-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
 function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}
 function ding(){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();let t=audio.currentTime;[523,659,784].forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.1);g.gain.linearRampToValueAtTime(.035,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.1+.35);o.connect(g).connect(audio.destination);o.start(t+i*.1);o.stop(t+i*.1+.4)})}catch(e){}}
