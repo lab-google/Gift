@@ -510,6 +510,22 @@ async function test(browser,options,label){
        });
        assert.deepEqual(castleCues,[[1,null,null],[0,"roof","translate(182 61)"],[0,"side","translate(305 150)"],[0,"base","translate(178 226)"]]
          .map(([motion,focus,focusAnchor])=>({stable:true,anchor:"translate(466 71)",motion,focus,focusAnchor,extraText:0})));
+       const webSize=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           return [['web','shock'],['web','cheer'],['web','search'],['webKids','cheer'],['map','book']].map(([scene,pose])=>{
+             host.innerHTML=draw(scene,pose,true,3);
+             const group=host.querySelector('[data-web-size]');
+             if(!group)return null;
+             const keys=[...group.querySelectorAll('[data-web-size-mode]')].map(n=>n.dataset.webSizeMode);
+             const ink=[...group.querySelectorAll('.web-size-mark')],animations=ink.map(e=>e.getAnimations()[0]);
+             const samples=ms=>{animations.forEach(a=>{a.pause();a.currentTime=ms;});return ink.map(e=>parseFloat(getComputedStyle(e).strokeDashoffset));};
+             return {keys,before:samples(0),both:samples(1500),delays:animations.map(x=>x.effect.getTiming().delay),
+               text:group.querySelectorAll('text').length,people:group.querySelectorAll('.web-size-person').length};
+           });
+         }finally{host.remove();}
+       });
+       assert.deepEqual(webSize,[null,{keys:['height','width'],before:[1,1],both:[0,0],delays:[0,350],text:0,people:2},null,null,null]);
        const parkContinuity=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          const shots=[['web','shock'],['web','search'],['webKids','cheer'],['clue','idle'],['clue','think'],['clue','wave']];

@@ -268,6 +268,12 @@
 @keyframes tribute-focus{from{opacity:.22}to{opacity:.84}}
 @media(prefers-reduced-motion:reduce){.tribute-arrive [data-tribute-light]{animation:none}}
 
+.web-size-mark{stroke-dasharray:1;animation:web-size-line .95s var(--size-delay,0s) ease-out both}
+.web-size-person{animation:web-size-person .55s var(--size-delay,0s) ease-out both}
+@keyframes web-size-line{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes web-size-person{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.web-size-mark,.web-size-person{animation:none}}
+
 </style></head><body><main id="app"><header><span>CHRISTMAS • 2026</span><button id="full">全螢幕</button></header><section id="screen" class="panel"></section></main>
 <script>
 "use strict";
@@ -365,6 +371,19 @@ function bindParkClimb(visual,chapter,index){
      grips.forEach((el,n)=>el.setAttribute('transform','translate('+pose.ends[n].map(v=>v.toFixed(2)).join(' ')+')'));
    });
  };
+}
+// A visual size comparison, not a second drawing of the park landmark.
+function parkScaleCue(){
+ const person=(x,y,span)=>'<g transform="translate('+x+' '+y+')"><g class="web-size-person" style="--size-delay:'+(span ? .48 : .13)+'s">'+
+  '<ellipse cy="0" rx="25" ry="5" fill="#263e41" opacity=".32"/><g stroke="#344e4d" stroke-width="3" stroke-linejoin="round">'+
+  '<path d="M-12-36L-17-3q5 6 14 1L1-27l4 25q8 5 15-1l-5-33Z" fill="#a4aaa0"/>'+
+  (span?'<path d="M-15-66Q-41-64-57-70m72 4q26 2 42-4" stroke="#304d4e" stroke-width="12" stroke-linecap="round"/><path d="M-15-66Q-41-64-57-70m72 4q26 2 42-4" stroke="#cbd0ac" stroke-width="7" stroke-linecap="round"/>':'<path d="M-16-63q-11 17-11 34m43-34q11 17 11 34" stroke="#b7c2a9" stroke-width="9" stroke-linecap="round"/>')+
+  '<path d="M-18-57q-2-13 18-16q21 3 19 16l-5 25q-14 6-30 0Z" fill="#c2c5a8"/><path d="M-10-49q8 3 21 0m-19 10h14" fill="none" stroke="#7d9284" stroke-width="1.8"/><circle cy="-87" r="12" fill="#dbc9a7"/><path d="M-12-90q1-15 12-14q12 2 12 14q-14-7-24 0Z" fill="#829888"/></g></g></g>';
+ const line=(d,delay)=>'<path d="'+d+'" fill="none" stroke="#405859" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>'+
+  '<path d="'+d+'" pathLength="1" class="web-size-mark" style="--size-delay:'+delay+'s" fill="none" stroke="#ffe6a6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+ const height='<g data-web-size-mode="height">'+line('M418 312h23m-11 0V88m-12 0h23',0)+person(474,315,false)+'</g>';
+ const width='<g data-web-size-mode="width">'+line('M462 316v17h354v-17',.35)+person(723,309,true)+'</g>';
+ return '<g data-web-size aria-hidden="true">'+height+width+'</g>';
 }
 function parkReference(){return svg(parkLandscape()+parkLandmarkFrame(true));}
 
@@ -692,6 +711,7 @@ if(groveScene)b+=rabbitHollow(groveArrival?"preview":pose==="cheer"?"hop":"liste
 if(scene==="castle")b+=castleScene(pose);
 if(scene==="web"||scene==="webKids"){
  b+=parkLandmarkFrame(false,scene==="web"&&pose==="shock");
+ if(scene==="web"&&pose==="cheer")b+=parkScaleCue();
  if(scene==="webKids")b+=parkClimb();
 }
 if(scene==="map")b+=clueActor(459,70,'map',landmarkSketch());
