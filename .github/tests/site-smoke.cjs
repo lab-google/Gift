@@ -81,6 +81,28 @@ async function test(browser,options,label){
        assert.deepEqual(dispatch.delays,[0,230,460]);
        assert(dispatch.early[0]>dispatch.early[1]&&dispatch.early[1]>0&&dispatch.early[2]===0);
        assert.deepEqual(dispatch.settled,[1,1,1]);
+       const postBoard=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           const test=(fromIntro,expected)=>{
+             host.innerHTML=letterBoard(expected,0,expected.every(Boolean),fromIntro);
+             const board=host.querySelector('[data-letter-board]'),cards=[...board.querySelectorAll('button[data-part]')];
+             const lights=board.getAnimations({subtree:true}).filter(a=>a.animationName.startsWith('post-desk-'));
+             return {descent:board.dataset.descent,interactive:cards.every(c=>!c.disabled),state:cards.map(c=>c.dataset.collected==='true'),
+               times:cards.map(c=>c.querySelector('small').textContent),
+               colors:cards.map(c=>c.style.getPropertyValue('--post-accent')),
+               sameEnvelopes:cards.every((c,i)=>c.querySelector('.mail-closed text')?.textContent===String(i+1)),
+               decorative:[...board.querySelectorAll('.post-desk-edge,.post-desk-light')].every(x=>x.getAttribute('aria-hidden')==='true'),
+               lightDelays:lights.map(a=>a.effect.getTiming().delay).sort((a,b)=>a-b),
+               buttonsNeverMove:cards.every(c=>c.getAnimations().length===0)};
+           };
+           return [test(true,[false,false,false]),test(false,[true,false,false]),times.slice(1,4),colors];
+         }finally{host.remove();}
+       });
+       assert.deepEqual(postBoard.slice(0,2),[true,false].map(fromIntro=>({
+         descent:fromIntro?'intro':'steady',interactive:true,state:fromIntro?[false,false,false]:[true,false,false],
+         times:postBoard[2],colors:postBoard[3],sameEnvelopes:true,decorative:true,lightDelays:fromIntro?[0,0,100,200]:[],buttonsNeverMove:true
+       })));
        const sleighMotion=await page.evaluate(()=>{
          const test=document.createElement('div');
          const c=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[0];
