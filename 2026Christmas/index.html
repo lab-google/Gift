@@ -211,6 +211,12 @@
 @keyframes night-wake{from{opacity:.24}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.night-greeting [data-night-window]{animation:none}}
 
+/* The dispatch caption wraps on portrait phones. Keep the speaker in view.
+   The three time plates and the surrounding wide compositions keep their anchors. */
+@media(max-width:650px) and (orientation:portrait){
+ [data-intro-dispatch-guide]{transform-box:view-box;transform-origin:0 0;transform:translate(80px,169px) scale(1.12)}
+}
+
 /* A single book-cover composition; the original subtitle, title and Play stay real HTML. */
 .cover.cover-story{display:grid;align-items:center;min-height:clamp(450px,66vh,590px);padding:clamp(17px,3.7vw,46px);overflow:hidden;background:radial-gradient(ellipse at 75% 15%,#274b51,transparent 74%),linear-gradient(135deg,#19323f,#101f31 76%);text-align:left}
 .cover-layout{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);align-items:center;gap:clamp(17px,3vw,35px);width:100%}
@@ -1008,7 +1014,7 @@ if(scene==="web"||scene==="webKids"){
 if(scene==="map")b+=clueActor(...parkPaperAnchor,'map',landmarkSketch());
 if(scene==="award")b+=awardScene(pose==="cheer");
 if(part===4&&scene==="party"&&pose==="heart")b+=awardKeepsake();
-if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':leavingRabbit?' data-departure-guide':onRoof?' data-rooftop-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
+if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':leavingRabbit?' data-departure-guide':onRoof?' data-rooftop-guide':part===0&&scene==="three"&&pose==="book"?' data-intro-dispatch-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
 function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}
 function ding(){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();let t=audio.currentTime;[523,659,784].forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.1);g.gain.linearRampToValueAtTime(.035,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.1+.35);o.connect(g).connect(audio.destination);o.start(t+i*.1);o.stop(t+i*.1+.4)})}catch(e){}}

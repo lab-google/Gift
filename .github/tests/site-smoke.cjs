@@ -34,6 +34,17 @@ async function test(browser,options,label){
        assert.equal(openingCover.title,"聖誕老人的三封魔法密信");assert.equal(openingCover.button,"▶ 播放故事");
        assert.equal(openingCover.hidden,"true");assert.deepEqual(openingCover.envelopes,["1","2","3"]);
        assert(openingCover.duration>0&&openingCover.duration<=1200&&openingCover.clear&&openingCover.ctaVisible);
+       const dispatchFrame=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           host.innerHTML=draw('three','book',true,0);
+           const svg=host.querySelector('svg'),guide=svg.querySelector('[data-intro-dispatch-guide]');
+           const ctm=svg.getScreenCTM().inverse().multiply(guide.getScreenCTM());
+           const old=[['night','idle',0],['night','wave',0],['night','cheer',0],['three','book',1]].every(([sc,po,p])=>!draw(sc,po,true,p).includes('data-intro-dispatch-guide'));
+           return {scoped:old,original:guide.getAttribute('transform'),y:Math.round(ctm.f),x:Math.round(ctm.e),portrait:matchMedia('(max-width:650px) and (orientation:portrait)').matches};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(dispatchFrame,{scoped:true,original:'translate(80 220) scale(1.12)',y:dispatchFrame.portrait?169:220,x:80,portrait:dispatchFrame.portrait});
        const nightGreeting=await page.evaluate(()=>{
          const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
          try{
