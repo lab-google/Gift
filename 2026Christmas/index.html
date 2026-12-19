@@ -39,6 +39,11 @@
  .clue-map-route{stroke-dashoffset:0}
 }
 
+/* Portrait framing keeps the speaking face above a two-line caption.
+   The waiting and moving cabin share the same narrator anchor. */
+@media(max-width:650px) and (orientation:portrait){
+ [data-hall-guide]{transform-box:view-box;transform-origin:0 0;transform:translate(69px,153px) scale(1.04)}
+}
 .hall-arrival [data-hall-beam]{animation:hall-warm 1.36s cubic-bezier(.24,.68,.35,1) both}
 @keyframes hall-warm{from{opacity:.24}to{opacity:.92}}
 @media(prefers-reduced-motion:reduce){.hall-arrival [data-hall-beam]{animation:none}}
@@ -664,7 +669,7 @@ function snowTrail(){
  '<path d="'+toes+'" fill="#f5f2d9" transform="translate(0 2.5)"/><path d="'+toes+'" fill="#547782"/><path d="M-3-10Q-7-10-9-3M5-10q4 1 5 7" fill="none" stroke="#355461" stroke-width="2" stroke-linecap="round"/><path d="M-10 14l-3 2m21-2 2 2" fill="none" stroke="#7e9e9f" stroke-width="2.5" stroke-linecap="round"/></g></g>').join('');
  return '<g data-reindeer-trail>'+terrain+track+'</g>';
 }
-function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():scene==="lift"||scene==="up"?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene?171:220,scale=1.12;
+function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
 if(scene==="night"){b+='<g transform="translate(590 220)"><path d="M0 85L125 -6L250 85" fill="#a4483c" stroke="#4c3530" stroke-width="6"/><rect x="20" y="85" width="210" height="150" fill="#bd986d"/><rect x="45" y="115" width="58" height="55" rx="5" fill="#ffd78a"/><rect x="150" y="139" width="48" height="96" fill="#5e4236"/><path d="M74 115V170M45 142H103" stroke="#654532" stroke-width="5"/></g>'}
 if(scene==="tracks")b+=snowTrail();
@@ -673,7 +678,7 @@ if(scene.startsWith("letter")){let mode=scene==="letterFly"?"fly":scene==="lette
 if(scene==="cloud")b+=skyGiftScene(pose==="shock");
 if(scene==="stairs")b+=stairScene(talking);
 if(["door","lock","year","month"].includes(scene))b+=frostDoor(scene,pose);
-if(scene==="lift"||scene==="up")b+=liftScene(scene==="up");
+if(inLift)b+=liftScene(scene==="up");
 if(groveScene)b+=rabbitHollow(groveArrival?"preview":pose==="cheer"?"hop":"listen")+groveForeground(groveArrival);
 if(scene==="castle")b+=castleScene(pose);
 if(scene==="web"||scene==="webKids"){
@@ -682,7 +687,7 @@ if(scene==="web"||scene==="webKids"){
 }
 if(scene==="map")b+=clueActor(459,70,'map',landmarkSketch());
 if(scene==="award")b+=awardScene(pose==="cheer");
-if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
+if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
 function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}
 function ding(){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();let t=audio.currentTime;[523,659,784].forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.1);g.gain.linearRampToValueAtTime(.035,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.1+.35);o.connect(g).connect(audio.destination);o.start(t+i*.1);o.stop(t+i*.1+.4)})}catch(e){}}

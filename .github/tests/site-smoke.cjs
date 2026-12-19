@@ -330,6 +330,21 @@ async function test(browser,options,label){
        const [waitingHall,travellingHall]=liftHall.slice(2);
        assert.deepEqual({...waitingHall,entry:.92},travellingHall);
        assert.deepEqual([waitingHall.entry,waitingHall.settled,waitingHall.anchor,waitingHall.label],[.24,.92,'translate(513 54)',3]);
+       const hallGuide=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           const read=(scene,pose)=>{
+             host.innerHTML=draw(scene,pose,true,1);
+             const actor=host.querySelector('[data-hall-guide]');
+             if(!actor)return null;
+             const m=new DOMMatrix(getComputedStyle(actor).transform);
+             return {anchor:[m.a,m.e,m.f],mouth:!!actor.querySelector('.talk'),cabin:host.querySelector('[data-lift]').getAttribute('transform')};
+           };
+           return {portrait:matchMedia('(max-width:650px) and (orientation:portrait)').matches,shots:[read('lock','think'),read('lift','point'),read('up','cheer'),read('cloud','search')]};
+         }finally{host.remove();}
+       });
+       const guide={anchor:hallGuide.portrait?[1.04,69,153]:[1.12,80,220],mouth:true,cabin:'translate(513 54)'};
+       assert.deepEqual(hallGuide.shots,[null,guide,guide,null],'narrow portrait composition stays on both lift shots only');
        const trip=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{
