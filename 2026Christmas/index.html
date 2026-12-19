@@ -98,6 +98,13 @@
  .stair-actor{transform:translate(396px,-156px)}
 }
 
+/* The view opens ahead of the finished lift; the gift never joins the camera movement. */
+.rooftop-airwash{animation:rooftop-breath 1.04s cubic-bezier(.18,.64,.28,1) both}
+.rooftop-wisp{animation:rooftop-wind 1.16s .13s ease-out both}
+@keyframes rooftop-breath{from{opacity:.28}to{opacity:1}}
+@keyframes rooftop-wind{from{transform:translateX(-23px);opacity:.23}to{transform:none;opacity:.76}}
+@media(prefers-reduced-motion:reduce){.rooftop-airwash,.rooftop-wisp{animation:none}}
+
 /* Keep the clue legible: only its approach and wake animate, never the parcel opacity. */
 .sky-parcel{transform-box:fill-box;transform-origin:center}
 .sky-gift-arrival .sky-parcel{animation:sky-gift-glide 1.8s cubic-bezier(.22,.59,.28,1) both}
@@ -623,6 +630,32 @@ function stairScene(talking){
  const actor='<g data-stair-anchor transform="translate(344 350)"><g class="stair-actor"><g transform="translate(-77 -143) scale(.64)">'+santa('walk',talking)+'</g></g></g>';
  return '<g data-stairs>'+rail+treads+lamp+actor+'</g>';
 }
+// An illustrative landing above the clouds, not a literal map or new hiding place.
+function rooftopLanding(){
+ const finial=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><path d="M-4 1H4L5 63H-5Z" fill="#46606a"/><path d="M-2 3V61" fill="none" stroke="#a9b3a0" stroke-width="1.8"/><path d="M-8-2 0-10 8-2 0 5Z" fill="#d2ac74" stroke="#7e735f" stroke-width="1.8"/></g>';
+ const rail='<g data-rooftop-toplight>'+[[445,276,.9],[532,266,.82],[612,261,.74],[691,261,.71],[768,266,.74],[847,276,.8],[924,292,.88]].map(a=>finial(...a)).join("")+
+  '<path d="M427 282Q684 224 960 302M427 316Q683 267 960 335" fill="none" stroke="#47636b" stroke-width="9" stroke-linecap="round"/>'+
+  '<path d="M427 279Q684 224 960 299M429 313Q683 266 960 333" fill="none" stroke="#adc0ad" stroke-width="2.2" stroke-linecap="round"/></g>';
+ const lintel='<path d="M414 352V130Q422 42 644 42Q839 44 874 136" fill="none" stroke="#587780" stroke-width="23" opacity=".77"/>'+
+  '<path d="M419 352V134Q429 51 646 51Q818 52 870 128" fill="none" stroke="#c2b293" stroke-width="3" opacity=".86"/>'+
+  '<path d="M402 360V140Q404 80 497 56" fill="none" stroke="#c2d4c9" stroke-width="3.3" opacity=".57"/>'+
+  '<path d="M390 346h41v16h-49v-8ZM402 143h29v12h-31Z" fill="#647c7c" stroke="#d9ba83" stroke-width="2"/>'+
+  '<path d="M402 197h24m-19 79h18m-24 38h28" fill="none" stroke="#cdbe9a" stroke-width="2" opacity=".66"/>';
+ const deck='<path d="M0 389Q221 361 406 359Q670 339 960 358V540H0Z" fill="url(#roofDeck)"/>'+
+  '<path d="M0 389Q319 352 550 352T960 358M0 433Q496 376 960 419M0 487Q502 418 960 473M0 534Q498 471 960 520" fill="none" stroke="#425e69" stroke-width="2.8"/>'+
+  '<path d="M103 540l330-181m-124 181 199-184m18 184 67-189m140 189-32-186m231 186-174-184" fill="none" stroke="#405d66" stroke-width="2.6" stroke-opacity=".72"/>'+
+  '<path d="M440 365q211-24 479-7m-779 50 131-17m529 7 90 2" fill="none" stroke="#b4bfaa" stroke-width="2.35" stroke-linecap="round"/>';
+ return '<g data-rooftop-landing aria-hidden="true"><defs>'+
+  '<linearGradient id="roofSky" x2="0" y2="1"><stop stop-color="#34546f"/><stop offset=".66" stop-color="#8caeaf"/><stop offset="1" stop-color="#bdc8ad"/></linearGradient>'+
+  '<linearGradient id="roofDeck" x2="0" y2="1"><stop stop-color="#849d97"/><stop offset="1" stop-color="#3c606d"/></linearGradient>'+
+  '<radialGradient id="roofWarm"><stop stop-color="#ffe1a2" stop-opacity=".66"/><stop offset="1" stop-color="#fff2be" stop-opacity="0"/></radialGradient></defs>'+
+  '<rect width="960" height="540" fill="url(#roofSky)"/><ellipse cx="764" cy="100" rx="236" ry="141" fill="url(#roofWarm)" opacity=".63"/>'+
+  '<path d="M0 318Q116 227 243 292Q348 240 469 286Q573 185 702 277Q818 229 960 277V480H0Z" fill="#6a9298" opacity=".62"/>'+
+  '<path d="M0 361Q110 277 274 330Q444 261 555 330Q713 270 826 307Q891 303 960 314V487H0Z" fill="#729da2"/>'+
+  '<g data-rooftop-air><g class="rooftop-airwash"><ellipse cx="735" cy="149" rx="241" ry="142" fill="url(#roofWarm)"/><path d="M423 161Q465 88 551 78Q486 124 475 198l-35 125-33 19Z" fill="#ffe4ab" opacity=".2"/></g>'+
+  '<g class="rooftop-wisp" fill="#d0ded6" opacity=".76"><path d="M140 252Q225 219 324 239Q380 208 460 235Q359 244 285 259Q206 265 140 252ZM772 217q77-28 188-11v11q-121 14-188 0Z"/><path d="M56 328q111-49 238-28 106-45 202-20-109 17-212 43-127 19-228 5Z" opacity=".52"/></g></g>'+
+  rail+deck+lintel+'<ellipse cx="475" cy="382" rx="171" ry="32" fill="url(#roofWarm)" opacity=".40"/></g>';
+}
 function skyGiftScene(arrival){
  const glow='<defs><radialGradient id="skyGiftHalo"><stop stop-color="#ffe097" stop-opacity=".32"/><stop offset="1" stop-color="#ffe097" stop-opacity="0"/></radialGradient><linearGradient id="skyGiftFront" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f17566"/><stop offset="1" stop-color="#b9373f"/></linearGradient></defs><ellipse cx="10" cy="1" rx="155" ry="116" fill="url(#skyGiftHalo)"/>';
  const cloud='<path d="M-139 70Q-122 54-98 55Q-88 32-59 36Q-43 11-6 20Q25 10 48 31Q81 22 98 43Q128 40 144 63Q164 72 153 86Q60 108-91 98Q-151 92-139 70Z" fill="#aacad2" opacity=".92"/><path d="M-138 67Q-118 55-92 57Q-78 37-52 41Q-35 25-8 29Q29 19 46 41Q80 31 100 53Q131 50 146 69Q110 87 13 87Q-69 88-138 67Z" fill="#d9ebed"/><path d="M-100 77Q-38 95 39 90T113 84" fill="none" stroke="#80aabd" stroke-width="3" stroke-linecap="round" opacity=".55"/><ellipse cx="6" cy="71" rx="75" ry="13" fill="#5d879d" opacity=".32"/>';
@@ -778,7 +811,7 @@ function snowTrail(){
  '<path d="'+toes+'" fill="#f5f2d9" transform="translate(0 2.5)"/><path d="'+toes+'" fill="#547782"/><path d="M-3-10Q-7-10-9-3M5-10q4 1 5 7" fill="none" stroke="#355461" stroke-width="2" stroke-linecap="round"/><path d="M-10 14l-3 2m21-2 2 2" fill="none" stroke="#7e9e9f" stroke-width="2.5" stroke-linecap="round"/></g></g>').join('');
  return '<g data-reindeer-trail>'+terrain+track+'</g>';
 }
-function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking,part===4&&scene==="sleigh"&&pose==="wave"));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",leavingRabbit=part===2&&scene==="forest"&&pose==="wave",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene||leavingRabbit?171:220,scale=1.12;
+function draw(scene,pose,talking,part){if(scene==="clue")return parkReference();if(flightScenes.has(scene))return svg(flightScene(scene,pose,talking,part===4&&scene==="sleigh"&&pose==="wave"));const inReward=part===4&&(scene==="threeGifts"||scene==="recap"||scene==="party"&&pose==="cheer"),inTribute=part===4&&(scene==="award"||scene==="party"&&(pose==="thumb"||pose==="heart")),groveArrival=part===2&&scene==="forest"&&pose==="shock",groveScene=groveArrival||scene==="ears",leavingRabbit=part===2&&scene==="forest"&&pose==="wave",onRoof=part===1&&scene==="cloud"&&pose==="search",inLift=scene==="lift"||scene==="up";let b=inReward?rewardHall(scene):inTribute?tributeStage(pose==="thumb"):(scene==="web"||scene==="webKids")?parkLandscape():groveScene?rabbitGrove():inLift?elevatorHall(scene==="lift"):onRoof?rooftopLanding():backdrop(scene),actorX=80,actorY=inReward||inTribute?158:groveScene||leavingRabbit||onRoof?171:220,scale=1.12;
 if(scene==="house")b+=rabbitHome();
 if(scene==="night")b+=nightCottage(pose);
 if(scene==="tracks")b+=snowTrail();
@@ -798,7 +831,7 @@ if(scene==="web"||scene==="webKids"){
 }
 if(scene==="map")b+=clueActor(459,70,'map',landmarkSketch());
 if(scene==="award")b+=awardScene(pose==="cheer");
-if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':leavingRabbit?' data-departure-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
+if(scene!=="stairs")b+='<g'+(groveScene?' data-grove-actor':inLift?' data-hall-guide':leavingRabbit?' data-departure-guide':onRoof?' data-rooftop-guide':'')+' transform="translate('+actorX+' '+actorY+') scale('+scale+')"><g class="'+(pose==="walk"?"walk":"bob")+'">'+santa(pose,talking)+'</g></g>';return svg(b)}
 let part=0,idx=0,paused=false,run=0,timer=0,started=0,remaining=0,voiceDone=false,timeDone=false,muted=false,audio=null,utter=null,watchdog=0;
 function stop(){run++;clearTimeout(timer);clearTimeout(watchdog);paused=false;document.body.classList.remove('paused')}
 function ding(){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume();let t=audio.currentTime;[523,659,784].forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.1);g.gain.linearRampToValueAtTime(.035,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.1+.35);o.connect(g).connect(audio.destination);o.start(t+i*.1);o.stop(t+i*.1+.4)})}catch(e){}}

@@ -515,6 +515,21 @@ async function test(browser,options,label){
          }finally{test.remove();}
        });
        assert.deepEqual(skyGift,{entering:true,opaque:true,settled:true,large:true,continued:true,staticReturn:true,fits:true});
+       const roofExit=await page.evaluate(()=>{
+         const host=document.createElement('div');host.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(host);
+         try{
+           const render=(scene,pose,part)=>{host.innerHTML=draw(scene,pose,true,part);return host.querySelector('[data-rooftop-landing]');};
+           const scoped=[render('cloud','shock',1),render('up','cheer',1),render('cloud','search',2)].every(e=>!e);
+           const roof=render('cloud','search',1),effects=roof.querySelector('[data-rooftop-air]').getAnimations({subtree:true});
+           const asset=host.querySelector('.sky-parcel'),guide=host.querySelector('[data-rooftop-guide]');
+           const starts=effects.map(a=>a.effect.getTiming().delay),ends=effects.map(a=>a.effect.getComputedTiming().endTime);
+           const raw=JSON.parse(document.querySelector('#santa-voice-manifest').textContent).chapters[1];
+           return {scoped,guide:guide.getAttribute('transform'),timing:ends.every(e=>e<1000*(raw.duration-raw.shots.at(-1).start)),starts,
+             staticGift:asset.getAnimations().length,words:roof.querySelectorAll('text').length,
+             safe:!roof.contains(asset),rail:roof.querySelectorAll('[data-rooftop-toplight]').length};
+         }finally{host.remove();}
+       });
+       assert.deepEqual(roofExit,{scoped:true,guide:'translate(80 171) scale(1.12)',timing:true,starts:[0,130],staticGift:0,words:0,safe:true,rail:1});
        const codeClue=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{
