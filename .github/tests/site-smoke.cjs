@@ -135,6 +135,24 @@ async function test(browser,options,label){
          [[0,0,0],0,true,0,true],[[1,0,1],2,true,0,true],[[1,1,1],3,false,7,true],[[1,1,1],3,false,0,true]
        ]);
        assert(rewardCue[2].end>800&&rewardCue[2].end<=1150,'one short finale cue; no continuous motion');
+       const receipt=await page.evaluate(()=>{
+         const original=state.done;
+         const examine=(done,newPart)=>{
+           state.done=done;menu(newPart);
+           const cards=[...screen.querySelectorAll('[data-part]')];
+           return {stamps:cards.filter(x=>x.querySelector('[data-collection-receipt]')).map(x=>+x.dataset.part),
+             fresh:cards.filter(x=>x.querySelector('[data-receipt-fresh]')).map(x=>+x.dataset.part),
+             labels:cards.map(x=>x.querySelector('.status').textContent),focus:document.activeElement.dataset.part??document.activeElement.id,
+             locked:$('ending').disabled,finale:$('ending').closest('[data-finale-stage]').classList.contains('finale-celebrate')};
+         };
+         try{return [examine([],0),examine([2],2),examine([2],0),examine([2,1],1),examine([2,1,3],3)];}
+         finally{state.done=original;cover();}
+       });
+       assert.deepEqual(receipt.map(r=>r.stamps),[[],[2],[2],[1,2],[1,2,3]]);
+       assert.deepEqual(receipt.map(r=>r.fresh),[[],[2],[],[1],[]]);
+       assert.equal(receipt[1].focus,'2');assert.equal(receipt[3].focus,'1');assert.equal(receipt[4].focus,'ending');
+       assert.deepEqual(receipt[1].labels,['打開魔法信','已找到禮物','打開魔法信']);
+       assert.deepEqual(receipt.map(r=>[r.locked,r.finale]),[[true,false],[true,false],[true,false],[true,false],[false,true]]);
        const rewardRoom=await page.evaluate(()=>{
          const test=document.createElement('div');test.style.cssText='position:fixed;width:320px;visibility:hidden';document.body.append(test);
          try{
